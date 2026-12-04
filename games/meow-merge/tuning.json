@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "values": [
+    { "id": "gravity", "group": "物理手感", "label": "重力", "type": "number", "value": 2600, "min": 1400, "max": 4000, "step": 100 },
+    { "id": "bounce", "group": "物理手感", "label": "弹性", "type": "number", "value": 0.12, "min": 0, "max": 0.5, "step": 0.02 },
+    { "id": "dropCooldown", "group": "节奏与难度", "label": "投放间隔", "type": "number", "value": 0.45, "min": 0.2, "max": 1.2, "step": 0.05, "unit": "s" },
+    { "id": "dangerSeconds", "group": "节奏与难度", "label": "越线判负时间", "type": "number", "value": 2.2, "min": 1, "max": 5, "step": 0.1, "unit": "s" },
+    { "id": "spawnMaxLevel", "group": "节奏与难度", "label": "随机出现的点心等级数", "type": "number", "value": 5, "min": 2, "max": 6, "step": 1 },
+    { "id": "shakeScale", "group": "反馈", "label": "震屏强度", "type": "number", "value": 1, "min": 0, "max": 2, "step": 0.1, "unit": "x" }
+  ],
+  "presets": {
+    "chill": { "label": "休闲", "values": { "dangerSeconds": 3.5, "spawnMaxLevel": 4, "dropCooldown": 0.35 } },
+    "classic": { "label": "经典", "values": { "dangerSeconds": 2.2, "spawnMaxLevel": 5, "dropCooldown": 0.45 } },
+    "hard": { "label": "硬核", "values": { "dangerSeconds": 1.4, "spawnMaxLevel": 6, "gravity": 3200 } }
+  }
+}

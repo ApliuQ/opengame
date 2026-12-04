@@ -1,0 +1,805 @@
+{
+  "generatedAt": "2026-12-04T16:47:51.900Z",
+  "passed": true,
+  "failed": 0,
+  "packages": {
+    "fox-survivor": {
+      "wechat": {
+        "bytes": 223214,
+        "path": "dist/wechat/fox-survivor"
+      },
+      "douyin": {
+        "bytes": 223050,
+        "path": "dist/douyin/fox-survivor"
+      },
+      "playable": {
+        "bytes": 284191,
+        "path": "dist/playable/fox-survivor.html"
+      }
+    },
+    "meow-merge": {
+      "wechat": {
+        "bytes": 368239,
+        "path": "dist/wechat/meow-merge"
+      },
+      "douyin": {
+        "bytes": 368075,
+        "path": "dist/douyin/meow-merge"
+      },
+      "playable": {
+        "bytes": 479628,
+        "path": "dist/playable/meow-merge.html"
+      }
+    },
+    "panda-tiles": {
+      "wechat": {
+        "bytes": 327176,
+        "path": "dist/wechat/panda-tiles"
+      },
+      "douyin": {
+        "bytes": 327012,
+        "path": "dist/douyin/panda-tiles"
+      },
+      "playable": {
+        "bytes": 425356,
+        "path": "dist/playable/panda-tiles.html"
+      }
+    },
+    "parking-jam": {
+      "wechat": {
+        "bytes": 117914,
+        "path": "dist/wechat/parking-jam"
+      },
+      "douyin": {
+        "bytes": 117750,
+        "path": "dist/douyin/parking-jam"
+      },
+      "playable": {
+        "bytes": 146588,
+        "path": "dist/playable/parking-jam.html"
+      }
+    },
+    "penguin-jump": {
+      "wechat": {
+        "bytes": 103300,
+        "path": "dist/wechat/penguin-jump"
+      },
+      "douyin": {
+        "bytes": 103133,
+        "path": "dist/douyin/penguin-jump"
+      },
+      "playable": {
+        "bytes": 127055,
+        "path": "dist/playable/penguin-jump.html"
+      }
+    }
+  },
+  "results": [
+    {
+      "group": "meow-merge",
+      "name": "同级合成",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "panda-tiles",
+      "name": "1-20 关牌数均为 3 的倍数",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "panda-tiles",
+      "name": "1-20 关均存在解",
+      "ok": true,
+      "detail": "20/20"
+    },
+    {
+      "group": "parking-jam",
+      "name": "1-40 关全部可解",
+      "ok": true,
+      "detail": "40/40"
+    },
+    {
+      "group": "fox-survivor",
+      "name": "60 秒模拟：自动攻击有击杀",
+      "ok": true,
+      "detail": "kills=56"
+    },
+    {
+      "group": "penguin-jump",
+      "name": "6000 米内所有平台间距小于跳跃高度",
+      "ok": true,
+      "detail": "maxGap=255 reach=356"
+    },
+    {
+      "group": "wechat:fox-survivor",
+      "name": "启动并安装测试钩子",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wechat:fox-survivor",
+      "name": "进入标题场景",
+      "ok": true,
+      "detail": "title"
+    },
+    {
+      "group": "wechat:fox-survivor",
+      "name": "进入游戏场景",
+      "ok": true,
+      "detail": "play"
+    },
+    {
+      "group": "wechat:fox-survivor",
+      "name": "运行时自检",
+      "ok": true,
+      "detail": "6 项通过"
+    },
+    {
+      "group": "wechat:fox-survivor",
+      "name": "无运行时异常",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wechat:fox-survivor",
+      "name": "主包 ≤ 4MB",
+      "ok": true,
+      "detail": "218 KB"
+    },
+    {
+      "group": "wechat:fox-survivor",
+      "name": "无外部网络资源引用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wechat:fox-survivor",
+      "name": "包含 game.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wechat:fox-survivor",
+      "name": "包含 game.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wechat:fox-survivor",
+      "name": "包含 project.config.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "douyin:fox-survivor",
+      "name": "启动并安装测试钩子",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "douyin:fox-survivor",
+      "name": "进入标题场景",
+      "ok": true,
+      "detail": "title"
+    },
+    {
+      "group": "douyin:fox-survivor",
+      "name": "进入游戏场景",
+      "ok": true,
+      "detail": "play"
+    },
+    {
+      "group": "douyin:fox-survivor",
+      "name": "运行时自检",
+      "ok": true,
+      "detail": "6 项通过"
+    },
+    {
+      "group": "douyin:fox-survivor",
+      "name": "无运行时异常",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "douyin:fox-survivor",
+      "name": "主包 ≤ 4MB",
+      "ok": true,
+      "detail": "218 KB"
+    },
+    {
+      "group": "douyin:fox-survivor",
+      "name": "无外部网络资源引用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "douyin:fox-survivor",
+      "name": "包含 game.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "douyin:fox-survivor",
+      "name": "包含 game.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "douyin:fox-survivor",
+      "name": "包含 project.config.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "playable:fox-survivor",
+      "name": "单文件 ≤ 5MB",
+      "ok": true,
+      "detail": "278 KB"
+    },
+    {
+      "group": "playable:fox-survivor",
+      "name": "资源全部内联",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "playable:fox-survivor",
+      "name": "包含 CTA 接口",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wechat:meow-merge",
+      "name": "启动并安装测试钩子",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wechat:meow-merge",
+      "name": "进入标题场景",
+      "ok": true,
+      "detail": "title"
+    },
+    {
+      "group": "wechat:meow-merge",
+      "name": "进入游戏场景",
+      "ok": true,
+      "detail": "play"
+    },
+    {
+      "group": "wechat:meow-merge",
+      "name": "运行时自检",
+      "ok": true,
+      "detail": "4 项通过"
+    },
+    {
+      "group": "wechat:meow-merge",
+      "name": "无运行时异常",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wechat:meow-merge",
+      "name": "主包 ≤ 4MB",
+      "ok": true,
+      "detail": "360 KB"
+    },
+    {
+      "group": "wechat:meow-merge",
+      "name": "无外部网络资源引用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wechat:meow-merge",
+      "name": "包含 game.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wechat:meow-merge",
+      "name": "包含 game.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wechat:meow-merge",
+      "name": "包含 project.config.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "douyin:meow-merge",
+      "name": "启动并安装测试钩子",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "douyin:meow-merge",
+      "name": "进入标题场景",
+      "ok": true,
+      "detail": "title"
+    },
+    {
+      "group": "douyin:meow-merge",
+      "name": "进入游戏场景",
+      "ok": true,
+      "detail": "play"
+    },
+    {
+      "group": "douyin:meow-merge",
+      "name": "运行时自检",
+      "ok": true,
+      "detail": "4 项通过"
+    },
+    {
+      "group": "douyin:meow-merge",
+      "name": "无运行时异常",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "douyin:meow-merge",
+      "name": "主包 ≤ 4MB",
+      "ok": true,
+      "detail": "359 KB"
+    },
+    {
+      "group": "douyin:meow-merge",
+      "name": "无外部网络资源引用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "douyin:meow-merge",
+      "name": "包含 game.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "douyin:meow-merge",
+      "name": "包含 game.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "douyin:meow-merge",
+      "name": "包含 project.config.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "playable:meow-merge",
+      "name": "单文件 ≤ 5MB",
+      "ok": true,
+      "detail": "468 KB"
+    },
+    {
+      "group": "playable:meow-merge",
+      "name": "资源全部内联",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "playable:meow-merge",
+      "name": "包含 CTA 接口",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wechat:panda-tiles",
+      "name": "启动并安装测试钩子",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wechat:panda-tiles",
+      "name": "进入标题场景",
+      "ok": true,
+      "detail": "title"
+    },
+    {
+      "group": "wechat:panda-tiles",
+      "name": "进入游戏场景",
+      "ok": true,
+      "detail": "play"
+    },
+    {
+      "group": "wechat:panda-tiles",
+      "name": "运行时自检",
+      "ok": true,
+      "detail": "6 项通过"
+    },
+    {
+      "group": "wechat:panda-tiles",
+      "name": "无运行时异常",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wechat:panda-tiles",
+      "name": "主包 ≤ 4MB",
+      "ok": true,
+      "detail": "320 KB"
+    },
+    {
+      "group": "wechat:panda-tiles",
+      "name": "无外部网络资源引用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wechat:panda-tiles",
+      "name": "包含 game.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wechat:panda-tiles",
+      "name": "包含 game.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wechat:panda-tiles",
+      "name": "包含 project.config.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "douyin:panda-tiles",
+      "name": "启动并安装测试钩子",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "douyin:panda-tiles",
+      "name": "进入标题场景",
+      "ok": true,
+      "detail": "title"
+    },
+    {
+      "group": "douyin:panda-tiles",
+      "name": "进入游戏场景",
+      "ok": true,
+      "detail": "play"
+    },
+    {
+      "group": "douyin:panda-tiles",
+      "name": "运行时自检",
+      "ok": true,
+      "detail": "6 项通过"
+    },
+    {
+      "group": "douyin:panda-tiles",
+      "name": "无运行时异常",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "douyin:panda-tiles",
+      "name": "主包 ≤ 4MB",
+      "ok": true,
+      "detail": "319 KB"
+    },
+    {
+      "group": "douyin:panda-tiles",
+      "name": "无外部网络资源引用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "douyin:panda-tiles",
+      "name": "包含 game.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "douyin:panda-tiles",
+      "name": "包含 game.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "douyin:panda-tiles",
+      "name": "包含 project.config.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "playable:panda-tiles",
+      "name": "单文件 ≤ 5MB",
+      "ok": true,
+      "detail": "415 KB"
+    },
+    {
+      "group": "playable:panda-tiles",
+      "name": "资源全部内联",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "playable:panda-tiles",
+      "name": "包含 CTA 接口",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wechat:parking-jam",
+      "name": "启动并安装测试钩子",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wechat:parking-jam",
+      "name": "进入标题场景",
+      "ok": true,
+      "detail": "title"
+    },
+    {
+      "group": "wechat:parking-jam",
+      "name": "进入游戏场景",
+      "ok": true,
+      "detail": "play"
+    },
+    {
+      "group": "wechat:parking-jam",
+      "name": "运行时自检",
+      "ok": true,
+      "detail": "6 项通过"
+    },
+    {
+      "group": "wechat:parking-jam",
+      "name": "无运行时异常",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wechat:parking-jam",
+      "name": "主包 ≤ 4MB",
+      "ok": true,
+      "detail": "115 KB"
+    },
+    {
+      "group": "wechat:parking-jam",
+      "name": "无外部网络资源引用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wechat:parking-jam",
+      "name": "包含 game.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wechat:parking-jam",
+      "name": "包含 game.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wechat:parking-jam",
+      "name": "包含 project.config.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "douyin:parking-jam",
+      "name": "启动并安装测试钩子",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "douyin:parking-jam",
+      "name": "进入标题场景",
+      "ok": true,
+      "detail": "title"
+    },
+    {
+      "group": "douyin:parking-jam",
+      "name": "进入游戏场景",
+      "ok": true,
+      "detail": "play"
+    },
+    {
+      "group": "douyin:parking-jam",
+      "name": "运行时自检",
+      "ok": true,
+      "detail": "6 项通过"
+    },
+    {
+      "group": "douyin:parking-jam",
+      "name": "无运行时异常",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "douyin:parking-jam",
+      "name": "主包 ≤ 4MB",
+      "ok": true,
+      "detail": "115 KB"
+    },
+    {
+      "group": "douyin:parking-jam",
+      "name": "无外部网络资源引用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "douyin:parking-jam",
+      "name": "包含 game.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "douyin:parking-jam",
+      "name": "包含 game.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "douyin:parking-jam",
+      "name": "包含 project.config.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "playable:parking-jam",
+      "name": "单文件 ≤ 5MB",
+      "ok": true,
+      "detail": "143 KB"
+    },
+    {
+      "group": "playable:parking-jam",
+      "name": "资源全部内联",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "playable:parking-jam",
+      "name": "包含 CTA 接口",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wechat:penguin-jump",
+      "name": "启动并安装测试钩子",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wechat:penguin-jump",
+      "name": "进入标题场景",
+      "ok": true,
+      "detail": "title"
+    },
+    {
+      "group": "wechat:penguin-jump",
+      "name": "进入游戏场景",
+      "ok": true,
+      "detail": "play"
+    },
+    {
+      "group": "wechat:penguin-jump",
+      "name": "运行时自检",
+      "ok": true,
+      "detail": "5 项通过"
+    },
+    {
+      "group": "wechat:penguin-jump",
+      "name": "无运行时异常",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wechat:penguin-jump",
+      "name": "主包 ≤ 4MB",
+      "ok": true,
+      "detail": "101 KB"
+    },
+    {
+      "group": "wechat:penguin-jump",
+      "name": "无外部网络资源引用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wechat:penguin-jump",
+      "name": "包含 game.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wechat:penguin-jump",
+      "name": "包含 game.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "wechat:penguin-jump",
+      "name": "包含 project.config.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "douyin:penguin-jump",
+      "name": "启动并安装测试钩子",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "douyin:penguin-jump",
+      "name": "进入标题场景",
+      "ok": true,
+      "detail": "title"
+    },
+    {
+      "group": "douyin:penguin-jump",
+      "name": "进入游戏场景",
+      "ok": true,
+      "detail": "play"
+    },
+    {
+      "group": "douyin:penguin-jump",
+      "name": "运行时自检",
+      "ok": true,
+      "detail": "5 项通过"
+    },
+    {
+      "group": "douyin:penguin-jump",
+      "name": "无运行时异常",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "douyin:penguin-jump",
+      "name": "主包 ≤ 4MB",
+      "ok": true,
+      "detail": "101 KB"
+    },
+    {
+      "group": "douyin:penguin-jump",
+      "name": "无外部网络资源引用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "douyin:penguin-jump",
+      "name": "包含 game.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "douyin:penguin-jump",
+      "name": "包含 game.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "douyin:penguin-jump",
+      "name": "包含 project.config.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "playable:penguin-jump",
+      "name": "单文件 ≤ 5MB",
+      "ok": true,
+      "detail": "124 KB"
+    },
+    {
+      "group": "playable:penguin-jump",
+      "name": "资源全部内联",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "playable:penguin-jump",
+      "name": "包含 CTA 接口",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

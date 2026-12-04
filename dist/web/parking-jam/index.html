@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#24323f">
+<link rel="icon" href="data:,">
+<title>挪车大师</title>
+<meta name="description" content="停车场解谜：每辆车只能沿车头方向直行，点一下车就开走。想清楚先挪哪辆，别撞车！所有关卡由求解器验证必定有解，关卡无限生成。">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#24323f;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#game{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#game-canvas{display:block;touch-action:none}
+</style>
+</head>
+<body>
+<div id="game"><canvas id="game-canvas" aria-label="挪车大师"></canvas></div>
+<script src="game.js"></script>
+</body>
+</html>

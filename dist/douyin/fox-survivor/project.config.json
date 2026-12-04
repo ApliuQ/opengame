@@ -1,0 +1,10 @@
+{
+  "appid": "testappid",
+  "projectname": "fox-survivor",
+  "setting": {
+    "es6": true,
+    "minified": true,
+    "urlCheck": true
+  },
+  "compileType": "game"
+}

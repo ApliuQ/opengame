@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#16233f">
+<link rel="icon" href="data:,">
+<title>企鹅冲冲冲</title>
+<meta name="description" content="竖屏无尽跳跃：小企鹅自动弹跳，按住屏幕左/右半边控制方向，踩着冰块一路向上。移动冰、易碎冰、弹簧冰交替出现，收集小鱼干，挑战最高高度。">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#16233f;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#game{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#game-canvas{display:block;touch-action:none}
+</style>
+</head>
+<body>
+<div id="game"><canvas id="game-canvas" aria-label="企鹅冲冲冲"></canvas></div>
+<script src="game.js"></script>
+</body>
+</html>

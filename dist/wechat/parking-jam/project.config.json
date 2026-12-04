@@ -1,0 +1,18 @@
+{
+  "description": "挪车大师",
+  "packOptions": {
+    "ignore": []
+  },
+  "setting": {
+    "urlCheck": true,
+    "es6": true,
+    "enhance": true,
+    "postcss": false,
+    "minified": true
+  },
+  "compileType": "game",
+  "libVersion": "3.6.0",
+  "appid": "touristappid",
+  "projectname": "parking-jam",
+  "condition": {}
+}

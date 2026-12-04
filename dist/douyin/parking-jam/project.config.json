@@ -1,0 +1,10 @@
+{
+  "appid": "testappid",
+  "projectname": "parking-jam",
+  "setting": {
+    "es6": true,
+    "minified": true,
+    "urlCheck": true
+  },
+  "compileType": "game"
+}

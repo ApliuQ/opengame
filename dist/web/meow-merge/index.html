@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#3b1d0e">
+<link rel="icon" href="data:,">
+<title>喵厨合成</title>
+<meta name="description" content="竖屏物理掉落合成：拖动选择位置投下点心，两个相同的点心一碰就升级，从小汤圆一路合成到满汉全席。">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#3b1d0e;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#game{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#game-canvas{display:block;touch-action:none}
+</style>
+</head>
+<body>
+<div id="game"><canvas id="game-canvas" aria-label="喵厨合成"></canvas></div>
+<script src="game.js"></script>
+</body>
+</html>

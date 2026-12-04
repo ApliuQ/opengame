@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>OpenGame 小游戏合集</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#0f1020;color:#eee}
+header{padding:32px 20px 8px;text-align:center}h1{margin:0;font-size:30px}header p{opacity:.7;margin:8px 0 0}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;padding:20px;max-width:1280px;margin:0 auto}
+.card{display:flex;flex-direction:column;background:#1b1c33;border-radius:20px;overflow:hidden;color:inherit;text-decoration:none;transition:transform .15s}
+.card:hover{transform:translateY(-4px)}.card img{width:100%;aspect-ratio:9/12;object-fit:cover;object-position:top;background:var(--c)}
+.info{padding:14px 16px 18px}h2{margin:0 0 6px;font-size:22px}h2 small{font-size:13px;opacity:.6;margin-left:8px;font-weight:normal}
+p{margin:6px 0;font-size:14px;line-height:1.55;opacity:.85}.ctl b{color:#ffcc4d;margin-right:6px}
+.links{display:flex;gap:10px;align-items:center;margin-top:10px}.play{background:#ff4d6d;color:#fff;padding:8px 18px;border-radius:999px;font-weight:bold}
+.links a:not(.play){color:#9ad0ff;font-size:13px}.play{text-decoration:none}footer{text-align:center;opacity:.5;font-size:12px;padding:20px}
+</style></head><body>
+<header><h1>OpenGame 小游戏合集</h1><p>竖屏单手 · 一套代码同时输出 Web / 微信小游戏 / 抖音小游戏 / 试玩广告</p></header>
+<main>
+<div class="card" style="--c:#1d2b1a">
+  <a href="web/fox-survivor/"><img src="web/fox-survivor/cover.png" alt="狐火法师" loading="lazy"></a>
+  <div class="info"><h2>狐火法师<small>割草幸存者</small></h2><p>竖屏割草生存：操控小狐狸法师在怪潮中走位，自动释放魔法弹。拾取经验升级，三选一组合多重魔弹、环绕狐火、天雷等技能，坚持到蘑菇王出现并击败它。</p>
+  <p class="ctl"><b>玩法</b>按住屏幕任意位置拖动 = 虚拟摇杆移动，攻击全自动；键盘 WASD / 方向键移动，P 暂停。</p>
+  <div class="links"><a class="play" href="web/fox-survivor/">开始游戏</a><a href="playable/fox-survivor.html">试玩广告版</a></div></div></div>
+<div class="card" style="--c:#3b1d0e">
+  <a href="web/meow-merge/"><img src="web/meow-merge/cover.png" alt="喵厨合成" loading="lazy"></a>
+  <div class="info"><h2>喵厨合成<small>合出满汉全席</small></h2><p>竖屏物理掉落合成：拖动选择位置投下点心，两个相同的点心一碰就升级，从小汤圆一路合成到满汉全席。</p>
+  <p class="ctl"><b>玩法</b>拖动瞄准、松手投放；也可点击直接投放。键盘：← → 移动，空格投放，P 暂停。</p>
+  <div class="links"><a class="play" href="web/meow-merge/">开始游戏</a><a href="playable/meow-merge.html">试玩广告版</a></div></div></div>
+<div class="card" style="--c:#1f3b2b">
+  <a href="web/panda-tiles/"><img src="web/panda-tiles/cover.png" alt="熊猫茶馆" loading="lazy"></a>
+  <div class="info"><h2>熊猫茶馆<small>层层叠叠三消</small></h2><p>多层堆叠三消：点击没有被压住的牌放进底部 7 格茶盘，凑齐 3 张相同即可消除。每关布局都经过求解器验证必定有解，并有每日挑战。</p>
+  <p class="ctl"><b>玩法</b>点击亮着（未被遮挡）的牌放入茶盘；道具：移出 3 张、撤回 1 步、洗牌。茶盘 7 格满了即失败。</p>
+  <div class="links"><a class="play" href="web/panda-tiles/">开始游戏</a><a href="playable/panda-tiles.html">试玩广告版</a></div></div></div>
+<div class="card" style="--c:#24323f">
+  <a href="web/parking-jam/"><img src="web/parking-jam/cover.png" alt="挪车大师" loading="lazy"></a>
+  <div class="info"><h2>挪车大师<small>停车场大逃脱</small></h2><p>停车场解谜：每辆车只能沿车头方向直行，点一下车就开走。想清楚先挪哪辆，别撞车！所有关卡由求解器验证必定有解，关卡无限生成。</p>
+  <p class="ctl"><b>玩法</b>点击车辆，车会沿车头方向开出停车场；被挡住会撞车并消耗耐心值。道具：提示、吊车（直接吊走任意一辆车）。</p>
+  <div class="links"><a class="play" href="web/parking-jam/">开始游戏</a><a href="playable/parking-jam.html">试玩广告版</a></div></div></div>
+<div class="card" style="--c:#16233f">
+  <a href="web/penguin-jump/"><img src="web/penguin-jump/cover.png" alt="企鹅冲冲冲" loading="lazy"></a>
+  <div class="info"><h2>企鹅冲冲冲<small>一路跳上极光</small></h2><p>竖屏无尽跳跃：小企鹅自动弹跳，按住屏幕左/右半边控制方向，踩着冰块一路向上。移动冰、易碎冰、弹簧冰交替出现，收集小鱼干，挑战最高高度。</p>
+  <p class="ctl"><b>玩法</b>按住屏幕左半边向左、右半边向右；从屏幕一侧出去会从另一侧出现。键盘：← → 或 A D，P 暂停。</p>
+  <div class="links"><a class="play" href="web/penguin-jump/">开始游戏</a><a href="playable/penguin-jump.html">试玩广告版</a></div></div></div>
+</main>
+<footer>手机竖屏体验最佳；电脑可用鼠标与键盘游玩。</footer>
+</body></html>

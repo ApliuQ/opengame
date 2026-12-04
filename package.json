@@ -1,0 +1,19 @@
+{
+  "name": "opengame-arcade",
+  "version": "1.0.0",
+  "private": true,
+  "description": "借助 OpenGame 制作的多款原创小游戏，一套代码同时输出 Web / 微信小游戏 / 抖音小游戏 / 试玩广告",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/test.mjs",
+    "serve": "node scripts/serve.mjs",
+    "check": "npm run build && npm run test"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
