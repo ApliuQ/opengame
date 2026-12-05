@@ -31,9 +31,13 @@ npm run serve   # http://localhost:8080 打开游戏大厅
 
 ## 3D 动作游戏：棍破山河 · 火焰山篇
 
-第三人称 3D 类魂动作游戏（Three.js WebGL2）：四段棍法连招、蓄力重击、完美闪避、定身术、葫芦、土地庙升级、两阶段 Boss 赤焰虎王。键鼠 / 手柄操作，网页版位于 `dist/3d/staff-legend/`，Windows 桌面版（Electron，Steam 上架包）用 `npm run desktop:pack` 生成。在 NVIDIA T4 上实测 60 FPS，AI 自动通关无报错。
+第三人称 3D 类魂动作游戏（Three.js WebGL2）：四段棍法连招、蓄力重击、完美闪避、定身术、葫芦、土地庙升级、两阶段 Boss 赤焰虎王。键鼠 / 手柄操作，网页版位于 `dist/3d/staff-legend/`，Windows 桌面版（Electron，Steam 上架包）用 `npm run desktop:pack` 生成。在 NVIDIA T4 上可流畅运行（单独运行约 60 FPS），AI 自动通关无报错。
 
 玩法、操作、测试结果和 Steam 上架步骤见 [docs/棍破山河-3D动作游戏.md](docs/棍破山河-3D动作游戏.md)。
+
+## 3D 竞速游戏：筋斗云 · 云海飞驰
+
+驾筋斗云在云海仙岛间与五位神仙竞速三圈：穿金环加速、摘蟠桃补仙气、躲陨石和雷云、跟车吃尾流。网页版位于 `dist/3d/cloud-racer/`，玩法和测试见 [docs/筋斗云-云海竞速.md](docs/筋斗云-云海竞速.md)。
 
 ## 目录结构
 

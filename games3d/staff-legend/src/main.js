@@ -389,7 +389,7 @@ function frame(now) {
   if (G.mode === 'gallery') { galleryFrame(dt); composer.render(); return; }
   if (G.mode === 'title' || !G.sim) {
     ui.nav(input);
-    const a = time * 0.05; camera.position.set(Math.sin(a) * 46, groundY(0, -150) + 32, -150 + Math.cos(a) * 46); camera.lookAt(0, groundY(0, -170) + 4, -170);
+    const a = Math.sin(time * 0.06); camera.position.set(a * 7, groundY(0, -112) + 16 + a * 2, -112); camera.lookAt(a * 2, groundY(0, -170) + 6, -170);
     world.update(dt, time, 0, groundY(0, -160), -160, camera.position);
     for (const f of world.fires) if (Math.random() < 0.5) fx.fire(f.x, f.y, f.z, f.s);
   } else {

@@ -1,0 +1,13 @@
+{
+  "id": "cloud-racer",
+  "title": "筋斗云",
+  "subtitle": "云海飞驰",
+  "en": "Cloud Racer: Somersault Sky",
+  "genre": "3D arcade sky racing",
+  "engine": "Three.js WebGL2",
+  "platforms": ["web", "windows-desktop", "steam"],
+  "controls": ["keyboard-mouse", "gamepad"],
+  "description": "驾筋斗云穿梭云海仙岛：穿金环蓄满加速，摘蟠桃补仙气，闪避陨石与雷云，与哪吒、二郎神等五位神仙竞速三圈。",
+  "controlsText": "WASD/方向键 转向与升降 · 空格/Shift 加速 · K/右键 刹车 · Esc 暂停 · 支持手柄",
+  "themeColor": "#2a6ad0"
+}

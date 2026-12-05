@@ -1,0 +1,36 @@
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;color:#fff8ec;font-family:"Noto Serif SC","Source Han Serif SC","SimSun","Songti SC",serif;user-select:none}
+canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ui{position:fixed;inset:0;pointer-events:none}
+.hud{position:absolute;inset:0;transition:opacity .4s;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.pos{position:absolute;left:3vw;top:4vh;font:bold 64px Georgia,serif;color:#ffe27a}
+.pos small{font-size:24px;color:#fff;margin-left:4px}
+.lap{position:absolute;left:3vw;top:calc(4vh + 78px);font-size:20px;letter-spacing:3px}
+.time{position:absolute;right:3vw;top:4vh;font:24px Georgia,serif;text-align:right}
+.time div{font-size:15px;color:#e8dcc8}
+.speed{position:absolute;right:4vw;bottom:6vh;text-align:right}
+.speed b{font:bold 58px Georgia,serif}.speed span{font-size:16px;margin-left:6px}
+.boost{position:absolute;left:50%;bottom:5vh;transform:translateX(-50%);width:min(40vw,460px);height:14px;background:rgba(0,0,0,.4);border:1px solid rgba(255,230,160,.5);border-radius:7px;overflow:hidden}
+.boost i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#ff9a2a,#ffe27a);transition:width .1s}
+.boost.full{box-shadow:0 0 16px #ffc040}
+.boostLabel{position:absolute;left:50%;bottom:calc(5vh + 20px);transform:translateX(-50%);font-size:15px;letter-spacing:4px}
+.board{position:absolute;left:3vw;top:calc(4vh + 120px);font-size:15px;line-height:1.75}
+.board div{padding:0 10px;background:linear-gradient(90deg,rgba(0,0,0,.35),transparent)}
+.board .me{color:#ffe27a}
+.map{position:absolute;right:3vw;top:calc(4vh + 70px);width:170px;height:170px;background:rgba(0,0,0,.25);border-radius:50%}
+.center{position:absolute;left:0;right:0;top:32%;text-align:center;font:bold 120px Georgia,serif;color:#ffe27a;opacity:0;transition:opacity .2s}
+.toast{position:absolute;left:50%;top:20%;transform:translateX(-50%);font-size:26px;letter-spacing:6px;opacity:0;transition:opacity .3s}
+.speedlines{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(255,240,210,.35));opacity:0;transition:opacity .3s}
+.menu{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;pointer-events:auto;background:radial-gradient(ellipse at center,rgba(10,20,50,.35),rgba(0,0,20,.78))}
+.menu.show{display:flex}
+.menu h1{font-size:84px;letter-spacing:28px;margin-bottom:6px;background:linear-gradient(#fffbe8,#ffb43a);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 4px 12px rgba(0,0,0,.6))}
+.menu h2{font-size:40px;letter-spacing:14px;margin-bottom:20px}
+.menu .sub{font-size:18px;letter-spacing:8px;color:#e8d8b8;margin-bottom:40px}
+.menu .item{min-width:320px;padding:11px 26px;margin:4px;text-align:center;font-size:21px;letter-spacing:4px;cursor:pointer;border:1px solid transparent;color:#efe4cc;border-radius:4px}
+.menu .item.sel,.menu .item:hover{color:#fff;border-color:rgba(255,220,140,.6);background:linear-gradient(90deg,transparent,rgba(255,190,80,.3),transparent)}
+.menu .item .v{float:right;color:#ffe08a;margin-left:28px}
+.menu .info{max-width:720px;font-size:16px;line-height:1.9;color:#efe4d0;text-align:center;margin:8px 0 22px}
+.menu table{border-collapse:collapse;margin:6px 0 24px;font-size:18px}
+.menu td{padding:5px 22px}.menu tr.me td{color:#ffe27a}
+.hint{position:absolute;bottom:3vh;left:0;right:0;text-align:center;font-size:14px;color:#d8ccb0;letter-spacing:2px}
+.fps{position:absolute;left:8px;bottom:6px;font:12px monospace;color:#9f9;display:none}

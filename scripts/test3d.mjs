@@ -62,6 +62,40 @@ for (const skill of [1, 0.6, 0.3]) {
   for (let i = 0; i < 60 * 60 && !died; i++) { s.step(DT, EMPTY_INPUT); if (s.player.state === 'dead') died = true; }
   check('idle player dies in boss arena', died);
 }
+// 5. Cloud Racer: track geometry, race completion per difficulty, pickups and hazards
+{
+  const { buildTrack } = await import('../games3d/cloud-racer/src/sim/track.js');
+  const { Race, EMPTY, mulberry: mul } = await import('../games3d/cloud-racer/src/sim/race.js');
+  const { makeDriver } = await import('../games3d/cloud-racer/src/sim/driver.js');
+  const track = buildTrack();
+  let minR = Infinity; for (let s = 0; s < track.L; s += 2) minR = Math.min(minR, 1 / Math.max(1e-6, track.curv(s)));
+  const a = track.world(0, 0, 0), b = track.world(track.L - 0.01, 0, 0);
+  check('racer track closed and smooth', Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 2 && minR > 30, `L=${Math.round(track.L)} minR=${Math.round(minR)}`);
+  const run = (seed, difficulty, inputFn) => {
+    const r = new Race({ seed, track, difficulty }), d = makeDriver(mul(seed));
+    let nan = false;
+    for (let i = 0; i < 60 * 400 && r.phase !== 'results'; i++) {
+      r.step(DT, inputFn ? inputFn(r) : d(r, r.player), d); r.events.length = 0;
+      if (!r.racers.every((x) => Number.isFinite(x.s + x.x + x.y + x.v))) { nan = true; break; }
+    }
+    return { r, nan };
+  };
+  for (const diff of ['easy', 'normal', 'hard']) {
+    const { r, nan } = run(11, diff);
+    check(`racer bot finishes 3 laps (${diff})`, r.phase === 'results' && r.player.finished && !nan && r.player.finishT > 90 && r.player.finishT < 260, `t=${r.player.finishT.toFixed(1)} rank=${r.player.rank} rings=${r.stats.rings} hits=${r.stats.hits}`);
+  }
+  const idle = run(12, 'normal', () => EMPTY).r;
+  check('racer idle player loses to rivals', idle.player.rank > 1, `rank=${idle.player.rank}`);
+  const r = new Race({ seed: 4, track }); r.phase = 'race';
+  const rock = r.items.find((it) => it.kind === 'rock'), p = r.player;
+  Object.assign(p, { s: rock.s - 1, x: rock.x, y: rock.y, ii: rock.id, v: 60 });
+  for (let i = 0; i < 10; i++) r.step(DT, EMPTY);
+  check('racer rock hit stuns and slows', r.stats.hits === 1 && p.v < 45, `v=${p.v.toFixed(1)}`);
+  const ring = r.items.find((it) => it.kind === 'ring' && it.s > p.s + 50);
+  const b0 = p.boost; Object.assign(p, { s: ring.s - 1, x: ring.x, y: ring.y, ii: ring.id, stun: 0 });
+  for (let i = 0; i < 10; i++) r.step(DT, EMPTY);
+  check('racer ring refills boost', r.stats.rings === 1 && p.boost > b0, `boost ${Math.round(b0)}->${Math.round(p.boost)}`);
+}
 const avgT = res.filter((r) => r.skill === 1).reduce((a, r) => a + r.t, 0) / 3;
 check('expert run length 4-20 min', avgT > 240 && avgT < 1200, `avg=${Math.round(avgT)}s`);
 console.log(`\n3D tests: ${pass} passed, ${fail} failed`);

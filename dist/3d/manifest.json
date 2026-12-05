@@ -1,7 +1,12 @@
 [
   {
+    "id": "cloud-racer",
+    "title": "筋斗云",
+    "bytes": 591879
+  },
+  {
     "id": "staff-legend",
     "title": "棍破山河",
-    "bytes": 648336
+    "bytes": 648326
   }
 ]

@@ -14,7 +14,8 @@
     "smoke:3d": "node scripts/smoke3d.mjs http://localhost:8080/3d/staff-legend/?autoplay=1 60 dist/3d/smoke",
     "desktop:pack": "npm run build:3d && npm --prefix desktop ci && npm --prefix desktop run pack",
     "smoke:desktop": "node scripts/smoke-desktop.mjs",
-    "ui:3d": "node scripts/ui3d.mjs"
+    "ui:3d": "node scripts/ui3d.mjs",
+    "ui:racer": "node scripts/ui-racer.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",
