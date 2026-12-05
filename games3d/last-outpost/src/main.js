@@ -40,16 +40,18 @@ const keys = new Set(), edge = new Set(), btn = { l: false, r: false }; let whee
 const lockHint = document.createElement('div'); lockHint.className = 'lockhint'; lockHint.textContent = '点击画面锁定鼠标视角'; lockHint.style.display = 'none'; ui.el.hud.appendChild(lockHint);
 addEventListener('keydown', (e) => {
   audio.unlock(); if (['Tab', 'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); if (!e.repeat) edge.add(e.code); keys.add(e.code);
-  if (e.code === 'Escape' && G.mode === 'play') { pauseMenu(); e.preventDefault(); }
+  if (e.code === 'Escape' && G.mode === 'play' && !G.sim?.over) { pauseMenu(); e.preventDefault(); }
 });
 addEventListener('keyup', (e) => keys.delete(e.code));
 addEventListener('blur', () => { keys.clear(); btn.l = btn.r = false; });
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-canvas.addEventListener('mousedown', (e) => { audio.unlock(); if (G.mode !== 'play') return; if (!G.locked && canvas.requestPointerLock) { try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch { /* pointer lock unavailable */ } } if (e.button === 0) { btn.l = true; btn.tap = true; } if (e.button === 2) btn.r = true; });
+canvas.addEventListener('mousedown', (e) => { audio.unlock(); if (G.mode !== 'play') return; // The click that (re)captures the mouse never fires; without pointer lock support clicks fire directly.
+  if (!G.locked && canvas.requestPointerLock && !G.lockFailed) { try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => { G.lockFailed = true; }); } catch { G.lockFailed = true; } return; } if (e.button === 0) { btn.l = true; btn.tap = true; } if (e.button === 2) btn.r = true; });
 addEventListener('mouseup', (e) => { if (e.button === 0) btn.l = false; if (e.button === 2) btn.r = false; });
 addEventListener('mousemove', (e) => { if (G.mode !== 'play' || G.auto) return; const k = 0.0022 * settings.sens * (G.sim && G.sim.p.ads ? 0.55 : 1); G.yaw -= e.movementX * k; G.pitch = Math.max(-1.45, Math.min(1.45, G.pitch - e.movementY * k)); });
 canvas.addEventListener('wheel', (e) => { if (G.mode === 'play') wheel = e.deltaY > 0 ? 1 : -1; }, { passive: true });
-document.addEventListener('pointerlockchange', () => { G.locked = document.pointerLockElement === canvas; if (G.locked) G.wasLocked = true; else if (G.wasLocked && G.mode === 'play') { G.wasLocked = false; pauseMenu(); } });
+document.addEventListener('pointerlockerror', () => { G.lockFailed = true; });
+document.addEventListener('pointerlockchange', () => { G.locked = document.pointerLockElement === canvas; if (G.locked) G.wasLocked = true; else if (G.wasLocked && G.mode === 'play' && !G.sim?.over) { G.wasLocked = false; pauseMenu(); } });
 function exitLock() { G.wasLocked = false; if (document.pointerLockElement) document.exitPointerLock(); }
 function humanInput() {
   const k = (c) => keys.has(c), e = (c) => edge.has(c), sw = wheel || (e('KeyQ') ? 1 : 0); wheel = 0;
