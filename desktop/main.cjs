@@ -19,6 +19,7 @@ function createWindow() {
   });
   // Re-assert size and focus after load: some virtual displays leave a windowed D3D11 surface black until it is resized.
   win.webContents.once('did-finish-load', () => { if (!win.isFullScreen()) { const [w, h] = win.getSize(); win.setSize(w + 1, h); win.setSize(w, h); } win.focus(); });
+  win.on('page-title-updated', (e) => e.preventDefault());
   win.webContents.on('before-input-event', (e, input) => {
     if (input.type === 'keyDown' && (input.key === 'F11' || (input.alt && input.key === 'Enter'))) { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); }
   });
