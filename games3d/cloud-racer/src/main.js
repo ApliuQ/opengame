@@ -102,6 +102,7 @@ function startRace(laps = settings.laps) {
   G.driver = makeDriver(mulberry(G.race.seed)); G.bot = makeDriver(mulberry(7)); G.acc = 0; G.look = null;
   for (const m of world.meshes.values()) { m.visible = true; m.userData.back = 0; }
   G.mode = 'play'; ui.menu.close(); ui.showHud(true); audio.unlock();
+  ui.hudT = 0; ui.update(0, G.race); ui.center(String(Math.ceil(G.race.cd)), 1.1); audio.play('count');
 }
 const DIFF = ['easy', 'normal', 'hard'], DN = { easy: '逍遥', normal: '腾云', hard: '齐天' }, QUAL = ['low', 'medium', 'high', 'ultra'], QN = { low: '低', medium: '中', high: '高', ultra: '极致' };
 const pct = (v) => Math.round(v * 100) + '%';
