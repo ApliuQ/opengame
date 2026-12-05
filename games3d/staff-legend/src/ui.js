@@ -48,7 +48,7 @@ export class UI {
     this.nums = this.nums.filter((n) => !n.dead);
   }
   // —— menus ——
-  open(m) { this.cur = m; this.sel = Math.max(0, m.items.findIndex((i) => !i.disabled)); this.render(); }
+  open(m) { this.cur = m; this.bannerT = 0; this.el.banner.style.opacity = 0; this.sel = Math.max(0, m.items.findIndex((i) => !i.disabled)); this.render(); }
   close() { this.cur = null; this.el.menu.classList.remove('show'); this.el.menu.innerHTML = ''; }
   render() {
     const m = this.cur, el = this.el.menu; if (!m) return;
