@@ -1,0 +1,13 @@
+{
+  "id": "wonder-golf",
+  "title": "奇境高尔夫",
+  "subtitle": "天空群岛",
+  "en": "Wonder Golf: Sky Isles",
+  "genre": "3D physics mini-golf party game",
+  "engine": "Three.js WebGL2",
+  "platforms": ["web", "windows-desktop", "steam"],
+  "controls": ["keyboard-mouse"],
+  "description": "漂浮在云海上的九洞迷你高尔夫：坡道、沙坑、冰面、水障碍、风车、弹球、传送门、移动城墙和加速板，真实的滚动与反弹物理。可 1–4 人同屏轮流对战，或与三档难度的 AI 球手比赛，每洞结算记分卡。",
+  "controlsText": "A/D 瞄准 · 按住空格蓄力 · 鼠标向后拖拽击球 · Tab 俯瞰 · Esc 暂停",
+  "themeColor": "#7ad35a"
+}

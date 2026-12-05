@@ -48,7 +48,7 @@ export class UI {
     this.nums = this.nums.filter((n) => !n.dead);
   }
   // —— menus ——
-  open(m) { if (this.cur !== m) this.openedAt = performance.now(); this.cur = m; this.bannerT = 0; const b = this.el.banner; b.style.transition = 'none'; b.style.opacity = 0; void b.offsetWidth; b.style.transition = ''; this.sel = Math.max(0, m.items.findIndex((i) => !i.disabled)); this.render(); }
+  open(m) { if (!this.mmBound) { this.mmBound = true; addEventListener('mousemove', (e) => { if (e.movementX || e.movementY) this.hoverOk = true; }); } if (this.cur !== m) { this.openedAt = performance.now(); this.hoverOk = false; } this.cur = m; this.bannerT = 0; const b = this.el.banner; b.style.transition = 'none'; b.style.opacity = 0; void b.offsetWidth; b.style.transition = ''; this.sel = Math.max(0, m.items.findIndex((i) => !i.disabled)); this.render(); }
   close() { this.cur = null; this.el.menu.classList.remove('show'); this.el.menu.innerHTML = ''; }
   render() {
     const m = this.cur, el = this.el.menu; if (!m) return;
@@ -58,7 +58,8 @@ export class UI {
       (m.hint ? `<div class="hint">${m.hint}</div>` : '');
     el.querySelectorAll('.item').forEach((d) => {
       const i = +d.dataset.i;
-      d.onmouseenter = () => { if (this.sel !== i) { this.sel = i; this.render(); } };
+      // A cursor resting where a new menu appears must not change the selection until the mouse actually moves.
+      d.onmouseenter = () => { if (this.hoverOk && this.sel !== i) { this.sel = i; this.render(); } };
       d.onclick = (ev) => { this.sel = i; this.activate(ev.shiftKey ? -1 : 1); };
       d.oncontextmenu = (ev) => { ev.preventDefault(); this.sel = i; this.adjust(-1); };
     });
