@@ -24,8 +24,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run build:3d
       - run: npm run build
       - run: npm test
+      - run: npm run test:3d
       - uses: actions/upload-artifact@v4
         with:
           name: dist

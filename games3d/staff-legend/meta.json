@@ -5,6 +5,16 @@
   "en": "Staff Legend: Flame Mountain",
   "genre": "3D action RPG (souls-like)",
   "engine": "Three.js WebGL2",
-  "platforms": ["web", "windows-desktop", "steam"],
-  "controls": ["keyboard-mouse", "gamepad"]
+  "platforms": [
+    "web",
+    "windows-desktop",
+    "steam"
+  ],
+  "controls": [
+    "keyboard-mouse",
+    "gamepad"
+  ],
+  "description": "第三人称 3D 类魂动作：四段棍法、蓄力重击、完美闪避、定身术，穿过狼营与古寺，挑战两阶段 Boss 赤焰虎王。",
+  "controlsText": "WASD 移动 · 鼠标视角 · 左键轻击 · 右键蓄力重击 · 空格闪避 · Q 定身 · R 喝药 · 支持手柄",
+  "themeColor": "#8a2a12"
 }

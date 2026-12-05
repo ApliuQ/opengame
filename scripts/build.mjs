@@ -95,6 +95,16 @@ const cards = all.map((id) => {
   <p class="ctl"><b>玩法</b>${m.controls}</p>
   <div class="links"><a class="play" href="web/${id}/">开始游戏</a><a href="playable/${id}.html">试玩广告版</a></div></div></div>`;
 }).join('\n');
+const g3dRoot = path.join(ROOT, 'games3d');
+const all3d = fs.existsSync(g3dRoot) ? fs.readdirSync(g3dRoot).filter((g) => fs.existsSync(path.join(g3dRoot, g, 'meta.json'))) : [];
+const cards3d = all3d.map((id) => {
+  const m = JSON.parse(fs.readFileSync(path.join(g3dRoot, id, 'meta.json'), 'utf8'));
+  return `<div class="card wide" style="--c:${m.themeColor || '#333'}">
+  <a href="3d/${id}/"><img src="3d/${id}/cover.png" alt="${m.title}" loading="lazy"></a>
+  <div class="info"><h2>${m.title}<small>${m.subtitle || ''} · ${m.en || ''}</small></h2><p>${m.description || ''}</p>
+  <p class="ctl"><b>操作</b>${m.controlsText || ''}</p>
+  <div class="links"><a class="play" href="3d/${id}/">开始游戏（电脑）</a></div></div></div>`;
+}).join('\n');
 write(path.join(DIST, 'index.html'), `<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:,">
@@ -108,9 +118,12 @@ main{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:
 .info{padding:14px 16px 18px}h2{margin:0 0 6px;font-size:22px}h2 small{font-size:13px;opacity:.6;margin-left:8px;font-weight:normal}
 p{margin:6px 0;font-size:14px;line-height:1.55;opacity:.85}.ctl b{color:#ffcc4d;margin-right:6px}
 .links{display:flex;gap:10px;align-items:center;margin-top:10px}.play{background:#ff4d6d;color:#fff;padding:8px 18px;border-radius:999px;font-weight:bold}
-.links a:not(.play){color:#9ad0ff;font-size:13px}.play{text-decoration:none}footer{text-align:center;opacity:.5;font-size:12px;padding:20px}
+.links a:not(.play){color:#9ad0ff;font-size:13px}.play{text-decoration:none}.sec{max-width:1280px;margin:18px auto 0;padding:0 20px;font-size:18px;opacity:.85}.g3d{grid-template-columns:repeat(auto-fill,minmax(520px,1fr))}.wide img{aspect-ratio:16/9}footer{text-align:center;opacity:.5;font-size:12px;padding:20px}
 </style></head><body>
 <header><h1>OpenGame 小游戏合集</h1><p>竖屏单手 · 一套代码同时输出 Web / 微信小游戏 / 抖音小游戏 / 试玩广告</p></header>
+${cards3d ? `<h3 class="sec">3D 大作 · 电脑 / Steam（需要独立显卡，键鼠或手柄）</h3><main class="g3d">
+${cards3d}
+</main><h3 class="sec">竖屏小游戏</h3>` : ''}
 <main>
 ${cards}
 </main>
