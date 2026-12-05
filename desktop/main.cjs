@@ -9,10 +9,12 @@ app.commandLine.appendSwitch('enable-gpu-rasterization');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
 const ROOT = path.join(__dirname, 'app');
+let TITLE = 'Staff Legend · 棍破山河';
+try { TITLE = JSON.parse(require('node:fs').readFileSync(path.join(ROOT, 'desktop.json'), 'utf8')).title || TITLE; } catch { /* older app bundles have no desktop.json */ }
 function createWindow() {
   const win = new BrowserWindow({
     width: 1600, height: 900, minWidth: 960, minHeight: 540, backgroundColor: '#000000', show: true,
-    fullscreen: !process.argv.includes('--windowed'), autoHideMenuBar: true, title: 'Staff Legend · 棍破山河',
+    fullscreen: !process.argv.includes('--windowed'), autoHideMenuBar: true, title: TITLE,
     webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true, backgroundThrottling: false }
   });
   // Re-assert size and focus after load: some virtual displays leave a windowed D3D11 surface black until it is resized.
