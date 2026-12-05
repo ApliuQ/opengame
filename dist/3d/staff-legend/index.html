@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>棍破山河 · 火焰山篇</title><link rel="icon" href="data:,"><style>*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;color:#f2e6cf;font-family:"Noto Serif SC","Source Han Serif SC","SimSun","Songti SC",serif;user-select:none}
+canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ui{position:fixed;inset:0;pointer-events:none}
+.hud{position:absolute;inset:0;transition:opacity .4s}
+.bars{position:absolute;left:3vw;bottom:5vh;width:min(34vw,420px)}
+.bar{position:relative;height:10px;margin:6px 0;background:rgba(0,0,0,.55);border:1px solid rgba(255,230,180,.25)}
+.bar i{position:absolute;left:0;top:0;bottom:0;transition:width .12s}
+.bar b{position:absolute;left:0;top:0;bottom:0;background:rgba(255,255,255,.55);transition:width .6s .35s}
+.bar.hp{height:14px}.bar.hp i{background:linear-gradient(#d84a36,#8a1e14)}
+.bar.st i{background:linear-gradient(#e6c46a,#9a7a2a)}.bar.mp i{background:linear-gradient(#5aa0e6,#244a8a)}
+.row{display:flex;gap:14px;align-items:center;margin-top:10px;font-size:15px;text-shadow:0 1px 3px #000}
+.focus{display:flex;gap:4px}.focus span{width:34px;height:8px;background:rgba(0,0,0,.6);border:1px solid rgba(255,220,140,.3);position:relative;overflow:hidden}
+.focus span i{position:absolute;inset:0;width:0;background:linear-gradient(90deg,#ffd76a,#fff2c0)}
+.focus span.full{box-shadow:0 0 8px #ffcf5a}
+.icon{display:flex;align-items:center;gap:6px;padding:4px 10px;background:rgba(0,0,0,.45);border:1px solid rgba(255,230,180,.2)}
+.icon.cd{opacity:.45}
+.spirit{position:absolute;right:3vw;bottom:5vh;font-size:20px;text-shadow:0 2px 4px #000}
+.boss{position:absolute;left:50%;bottom:11vh;transform:translateX(-50%);width:min(56vw,760px);text-align:center;display:none}
+.boss .name{font-size:20px;letter-spacing:6px;margin-bottom:6px;text-shadow:0 2px 6px #000}
+.boss .bar{height:12px}.boss .bar i{background:linear-gradient(#e0682a,#8a2a10)}
+.lockon{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid #ffdf8a;border-radius:50%;box-shadow:0 0 10px #ffb84a;display:none}
+.lockon:after{content:"";position:absolute;left:9px;top:9px;width:4px;height:4px;background:#fff;border-radius:50%}
+.prompt{position:absolute;left:50%;top:64%;transform:translateX(-50%);padding:8px 18px;background:rgba(0,0,0,.6);border:1px solid rgba(255,220,150,.4);font-size:17px;display:none}
+.banner{position:absolute;left:0;right:0;top:30%;text-align:center;font-size:52px;letter-spacing:18px;opacity:0;transition:opacity 1s;text-shadow:0 0 20px #000,0 4px 8px #000}
+.banner small{display:block;font-size:18px;letter-spacing:6px;margin-top:10px;color:#d8c8a0}
+.toast{position:absolute;right:3vw;top:12vh;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.toast div{padding:8px 16px;background:linear-gradient(90deg,transparent,rgba(0,0,0,.7));font-size:16px;animation:tin 4s forwards}
+@keyframes tin{0%{opacity:0;transform:translateX(30px)}10%,80%{opacity:1;transform:none}100%{opacity:0}}
+.num{position:absolute;font-weight:bold;font-size:20px;color:#fff;text-shadow:0 0 4px #000,0 2px 2px #000;transform:translate(-50%,-50%);pointer-events:none;font-family:Georgia,serif}
+.num.crit{color:#ffd24a;font-size:28px}.num.me{color:#ff6a5a}
+.vignette{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 160px rgba(160,0,0,.0);transition:box-shadow .3s}
+.menu{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;pointer-events:auto;background:radial-gradient(ellipse at center,rgba(20,10,5,.55),rgba(0,0,0,.88))}
+.menu.show{display:flex}
+.menu h1{font-size:76px;letter-spacing:26px;margin-bottom:6px;background:linear-gradient(#fff3c8,#c8902a);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 4px 12px #000)}
+.menu h2{font-size:40px;letter-spacing:14px;margin-bottom:24px}
+.menu .sub{font-size:18px;letter-spacing:8px;color:#c8b48a;margin-bottom:44px}
+.menu .item{min-width:300px;padding:11px 26px;margin:4px;text-align:center;font-size:21px;letter-spacing:4px;cursor:pointer;border:1px solid transparent;color:#d8c8a8}
+.menu .item.sel,.menu .item:hover{color:#fff;border-color:rgba(255,210,130,.5);background:linear-gradient(90deg,transparent,rgba(200,140,50,.28),transparent)}
+.menu .item.dis{opacity:.4}
+.menu .item .v{float:right;color:#ffd890;margin-left:28px}
+.menu .info{max-width:720px;font-size:16px;line-height:1.9;color:#d8ccb4;text-align:center;margin:10px 0 22px}
+.menu .stats{display:grid;grid-template-columns:auto auto;gap:6px 40px;font-size:18px;margin:10px 0 26px}
+.keys{display:grid;grid-template-columns:auto auto auto;gap:6px 26px;font-size:16px;margin-bottom:22px;text-align:left}
+.keys b{color:#ffd890;font-weight:normal}
+.hint{position:absolute;bottom:3vh;left:0;right:0;text-align:center;font-size:14px;color:#a89878;letter-spacing:2px}
+.fade{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .8s}
+.fps{position:absolute;left:8px;top:6px;font:12px monospace;color:#9f9;display:none}
+</style></head>
+<body><canvas id="game"></canvas><div id="ui"></div><script type="module" src="game.js"></script></body></html>

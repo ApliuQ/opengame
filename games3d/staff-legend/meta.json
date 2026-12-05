@@ -1,0 +1,10 @@
+{
+  "id": "staff-legend",
+  "title": "棍破山河",
+  "subtitle": "火焰山篇",
+  "en": "Staff Legend: Flame Mountain",
+  "genre": "3D action RPG (souls-like)",
+  "engine": "Three.js WebGL2",
+  "platforms": ["web", "windows-desktop", "steam"],
+  "controls": ["keyboard-mouse", "gamepad"]
+}

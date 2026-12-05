@@ -2,3 +2,6 @@ node_modules/
 .DS_Store
 *.log
 /.tmp/
+dist/3d/.chrome-profile/
+dist/3d/smoke*/
+dist/3d/gal-*/
