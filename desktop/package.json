@@ -1,0 +1,16 @@
+{
+  "name": "staff-legend-desktop",
+  "productName": "Staff Legend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Windows desktop (Steam-ready) shell for the Staff Legend WebGL game",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "pack": "node pack.mjs"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "electron": "44.12.1"
+  }
+}

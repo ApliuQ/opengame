@@ -29,6 +29,12 @@ npm run serve   # http://localhost:8080 打开游戏大厅
 - **抖音小游戏**：抖音开发者工具 → 导入 `dist/douyin/<游戏id>`（默认 `testappid`）。
 - **试玩广告**：`dist/playable/<游戏id>.html`，单文件、资源全部内联，可直接上传广告平台。
 
+## 3D 动作游戏：棍破山河 · 火焰山篇
+
+第三人称 3D 类魂动作游戏（Three.js WebGL2）：四段棍法连招、蓄力重击、完美闪避、定身术、葫芦、土地庙升级、两阶段 Boss 赤焰虎王。键鼠 / 手柄操作，网页版位于 `dist/3d/staff-legend/`，Windows 桌面版（Electron，Steam 上架包）用 `npm run desktop:pack` 生成。在 NVIDIA T4 上实测 60 FPS，AI 自动通关无报错。
+
+玩法、操作、测试结果和 Steam 上架步骤见 [docs/棍破山河-3D动作游戏.md](docs/棍破山河-3D动作游戏.md)。
+
 ## 目录结构
 
 ```

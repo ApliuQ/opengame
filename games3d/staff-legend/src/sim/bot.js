@@ -24,7 +24,7 @@ export class Bot {
   input(sim, dt) {
     const p = sim.player;
     const out = { mx: 0, mz: 0, sprint: false, light: false, heavy: false, dodge: false, heal: false, spell: false, lock: false, interact: false, camYaw: p.face };
-    if (p.state === 'dead') { this.wp = 0; return out; }
+    if (p.state === 'dead') { this.wp = 0; this.rested = false; return out; }
     this.cool -= dt;
     const move = (ang, k = 1) => { out.mx = Math.sin(ang) * k; out.mz = Math.cos(ang) * k; };
     // 目标：最近的已激活或附近敌人
@@ -63,6 +63,9 @@ export class Bot {
     }
     if (this.prevThreat.size > 50) this.prevThreat.clear();
     if (!tgt) {
+      const sh = sim.nearShrine();
+      // Rest at each new shrine (and once after respawning) to set the checkpoint and spend spirit.
+      if (sh && sim.phase !== 'boss' && (sim.save.shrine !== sh.id || !this.rested) && p.state === 'idle') { this.rested = true; out.interact = true; return out; }
       if (p.lock) out.lock = true;
       if (p.hp < sim.maxHp * 0.55 && p.gourd > 1 && p.state === 'idle') { out.heal = true; return out; }
       const w = this.waypoint(sim);

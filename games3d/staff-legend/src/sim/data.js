@@ -49,12 +49,12 @@ export const ENEMIES = {
     ]
   },
   tiger: {
-    name: '赤焰虎王', hp: 1500, poise: 260, radius: 1.3, speed: 6.4, turn: 4.2, aggro: 40, boss: true, spirit: 1200,
+    name: '赤焰虎王', hp: 1300, poise: 260, radius: 1.3, speed: 6.4, turn: 4.2, aggro: 40, boss: true, spirit: 1200,
     attacks: [
-      { id: 'claw', anim: 'claw', min: 0, max: 3.8, windup: 0.6, active: 0.16, recover: 0.4, range: 3.9, arc: 70, dmg: 18, lunge: 4, cd: 1.6, w: 3, next: 'claw2' },
-      { id: 'claw2', anim: 'claw2', windup: 0.38, active: 0.16, recover: 0.75, range: 3.9, arc: 70, dmg: 20, lunge: 4, chain: true },
+      { id: 'claw', anim: 'claw', min: 0, max: 3.8, windup: 0.6, active: 0.16, recover: 0.5, range: 3.9, arc: 70, dmg: 16, lunge: 2.4, cd: 1.8, w: 3, next: 'claw2' },
+      { id: 'claw2', anim: 'claw2', windup: 0.5, active: 0.16, recover: 0.85, range: 3.9, arc: 70, dmg: 18, lunge: 2.4, chain: true },
       { id: 'pounce', anim: 'pounce', min: 6, max: 16, windup: 0.75, active: 0.2, recover: 0.9, range: 3.6, arc: 360, dmg: 28, leap: 0.8, cd: 4.5, w: 3, knock: true, shake: 0.8 },
-      { id: 'tail', anim: 'tail', min: 0, max: 3.6, windup: 0.55, active: 0.2, recover: 0.7, range: 4.2, arc: 360, dmg: 16, lunge: 0, cd: 3.5, w: 2, knock: true },
+      { id: 'tail', anim: 'tail', min: 0, max: 3.6, windup: 0.7, active: 0.2, recover: 0.9, range: 4.2, arc: 360, dmg: 16, lunge: 0, cd: 3.5, w: 2, knock: true },
       { id: 'rush', anim: 'rush', min: 8, max: 24, windup: 0.85, active: 0.9, recover: 1.1, range: 2.4, arc: 70, dmg: 26, lunge: 17, cd: 6, w: 2, knock: true, shake: 0.5 },
       { id: 'fan', anim: 'roar', min: 4, max: 20, windup: 0.9, active: 0.1, recover: 0.8, dmg: 16, proj: { kind: 'fire', speed: 13, r: 0.8, fan: 5, spread: 0.32 }, cd: 5, w: 2, phase: 2 },
       { id: 'meteor', anim: 'roar', min: 0, max: 22, windup: 1.0, active: 0.1, recover: 0.9, dmg: 24, aoe: { n: 5, r: 2.6, delay: 1.1, spread: 5 }, cd: 8, w: 2, phase: 2 }
@@ -64,7 +64,8 @@ export const ENEMIES = {
 
 export const SHRINES = [
   { id: 0, name: '山门土地庙', x: 0, z: 2 },
-  { id: 1, name: '古寺土地庙', x: 1.5, z: -184 }
+  { id: 1, name: '古寺土地庙', x: 1.5, z: -184 },
+  { id: 2, name: '雾门土地庙', x: 1.5, z: -225 }
 ];
 
 export const SPAWNS = [

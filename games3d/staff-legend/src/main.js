@@ -354,9 +354,9 @@ function bossTarget(s) {
 function playFrame(dt) {
   const s = G.sim, p = s.player;
   if (input.pressed('pause') && !ui.cur) { pauseMenu(); return; }
-  if (s.menu != null && !ui.cur) shrineMenu();
+  if (s.menu != null && !ui.cur && !G.auto) shrineMenu();
   if (ui.cur) { ui.nav(input); return; }
-  if (G.auto && s.menu != null) s.closeMenu();
+  if (G.auto && s.menu != null) { let i = 0; while (s.buyUpgrade(['str', 'vit', 'end'][i++ % 3])); handleEvents(); s.closeMenu(); }
   const scale = G.slow > 0 ? 0.35 : 1; G.slow -= dt;
   acc += dt * scale;
   let first = true;
