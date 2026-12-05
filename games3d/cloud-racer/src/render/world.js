@@ -53,9 +53,15 @@ export function buildWorld(scene, track, race, quality = 'high') {
 function finishWorld({ scene, track, race, q, rnd, sky, sun, sea, std, V }) {
   const g = new THREE.Group(); scene.add(g);
   const rock = std(0x8a6a5a), grass = std(0x7bbf5a), leaf = std(0x3f8a4a), red = std(0xb8322a), tile = std(0x2a3a48), gold = std(0xffc040, { emissive: 0xffa020, emissiveIntensity: 1.6, metalness: 0.6, roughness: 0.3 });
-  for (let i = 0; i < q.islands; i++) {
-    const s = (i / q.islands) * track.L + rnd() * 40, f = track.frame(s), lat = (rnd() < 0.5 ? -1 : 1) * (40 + rnd() * 110), r = 8 + rnd() * 18;
-    const isl = new THREE.Group(); isl.position.set(f.p[0] + f.r[0] * lat, f.p[1] - 14 + (rnd() - 0.5) * 50, f.p[2] + f.r[2] * lat);
+  const samples = []; for (let s = 0; s < track.L; s += 20) samples.push(track.world(s, 0, 0));
+  // Keep islands out of the flight corridor, including where a bend brings another part of the course close.
+  const clear = (x, y, z, r) => samples.every((p) => Math.hypot(p[0] - x, (p[1] - y) * 0.6, p[2] - z) > r * 1.3 + 32);
+  for (let i = 0, tries = 0; i < q.islands && tries < q.islands * 20; tries++) {
+    const s = (i / q.islands) * track.L + rnd() * 40, f = track.frame(s), r = 8 + rnd() * 18, lat = (rnd() < 0.5 ? -1 : 1) * (r * 1.3 + 40 + rnd() * 120);
+    const ix = f.p[0] + f.r[0] * lat, iy = f.p[1] - 14 + (rnd() - 0.5) * 50, iz = f.p[2] + f.r[2] * lat;
+    if (!clear(ix, iy, iz, r)) continue;
+    i++;
+    const isl = new THREE.Group(); isl.position.set(ix, iy, iz);
     const base = new THREE.Mesh(new THREE.ConeGeometry(r, r * 2.2, 7), rock); base.rotation.x = Math.PI; base.position.y = -r * 1.1; isl.add(base);
     const top = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.02, r, 1.6, 7), grass); top.receiveShadow = true; isl.add(top);
     for (let k = 0; k < 3 + r / 4; k++) {
