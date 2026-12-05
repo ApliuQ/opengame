@@ -75,7 +75,7 @@ export class HarborUI {
       const col = it.kind === 'relic' ? '#2a9a7a' : COLORS[G.zoneOf(it.sp)];
       const cells = it.cells.map(([x, y]) => `<div class="c" style="left:${x * CELL + 2}px;top:${y * CELL + 2}px;width:${CELL - 4}px;height:${CELL - 4}px"></div>`).join('');
       const w = Math.max(...it.cells.map((c) => c[0])) + 1, h = Math.max(...it.cells.map((c) => c[1])) + 1;
-      return `<div class="it ${it.aberrant ? 'ab' : ''}" data-id="${it.id}" style="--c:${col};left:${it.x * CELL}px;top:${it.y * CELL}px;width:${w * CELL}px;height:${h * CELL}px">${cells}<span>${it.name}${it.value ? ' $' + it.value : ''}</span></div>`;
+      return `<div class="it ${it.aberrant ? 'ab' : ''}" data-id="${it.id}" style="--c:${col};left:${it.x * CELL}px;top:${it.y * CELL}px;width:${w * CELL}px;height:${h * CELL}px">${cells}<span>${it.name}${it.value ? '<small>$' + it.value + '</small>' : ''}</span></div>`;
     }).join('');
     e.dock.classList.toggle('show', s.phase === 'dock');
     if (s.phase !== 'dock') return;

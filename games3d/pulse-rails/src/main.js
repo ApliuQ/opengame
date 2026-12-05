@@ -87,7 +87,7 @@ function rulesMenu(back) {
   ui.menu.open({ title: '玩法说明', back, html: `<div class="info">音符沿四条星轨飞来，到达判定线时按对应的 <b>D F J K</b>（或点击轨道）。<br>误差 ±${JUDGE.perfect * 1000}ms 为 PERFECT，±${JUDGE.great * 1000}ms 为 GREAT，±${JUDGE.good * 1000}ms 为 GOOD，错过为 MISS。<br>长条音符要按住到尾部，提前松开会断连。连击越高倍率越高（最高 ×1.4）。<br>PERFECT / GREAT 会充能超频，满了按 <b>空格</b>：8 秒内得分 ×2。<br>MISS 会扣生命，生命归零则曲目失败。结算按准确率评 S / A / B / C / D。<br>觉得判定偏早或偏晚，可在设置里调整判定偏移。</div>`, items: [{ label: '返回', act: back }] });
 }
 function songMenu() {
-  G.mode = 'menu';
+  G.mode = 'menu'; ui.showHud(false); ui.jT = 0; ui.el.judge.style.opacity = 0;
   ui.menu.open({ title: '选择曲目', back: titleMenu, hint: '↑ ↓ 选择 · ← → 切换难度 · Enter 开始', items: [
     ...SONGS.map((so) => ({ label: `${so.name}  ${'★'.repeat(so.stars)}  ${so.bpm} BPM`, value: () => { const b = G.best[bk(so.id, settings.difficulty)]; return b ? `${b.grade}${b.fc ? ' FC' : ''} ${b.score}` : '—'; }, act: () => startSong(so.id), adjust: (d) => cycle(DIFFS, 'difficulty', d) })),
     { label: '难度', value: () => DIFF[settings.difficulty].name, adjust: (d) => cycle(DIFFS, 'difficulty', d) }, { label: '返回', act: titleMenu }] });

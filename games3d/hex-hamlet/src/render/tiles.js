@@ -34,7 +34,8 @@ export class Board {
   constructor(scene, quality) {
     this.scene = scene; this.tiles = new Map(); this.anims = []; this.pops = [];
     const cap = quality === 'low' ? 2500 : 6000;
-    this.sideGeo = new THREE.CylinderGeometry(R * 0.985, R * 0.985, H, 6); this.sideMat = new THREE.MeshStandardMaterial({ color: 0x8a6a48, roughness: 0.95 });
+    // Open-ended sides: a top cap would cover the recessed river sectors of the vertex-coloured top.
+    this.sideGeo = new THREE.CylinderGeometry(R * 0.985, R * 0.985, H, 6, 1, true); this.sideMat = new THREE.MeshStandardMaterial({ color: 0x8a6a48, roughness: 0.95, side: THREE.DoubleSide });
     this.topMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, flatShading: true });
     const tree = new THREE.ConeGeometry(0.13, 0.42, 6); tree.translate(0, 0.27, 0);
     const trunk = new THREE.CylinderGeometry(0.025, 0.03, 0.12, 5); trunk.translate(0, 0.06, 0);

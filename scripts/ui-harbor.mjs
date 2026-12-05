@@ -77,7 +77,7 @@ await page.click('#ui .leave'); s = await until((v) => v.phase === 'sail');
 check('leave button casts off', s.phase === 'sail');
 const ab = spots.find((p) => p.zone === 'abyss');
 await act({ type: 'teleport', x: ab.x + 9, z: ab.z, h: 0 }); await act({ type: 'time', t: 0.78 }); await act({ type: 'panic', v: 85 });
-s = await until((v) => v.warn, 12000);
+s = await until((v) => v.warn, 25000); // stalker attacks after 8-14 s (scaled by difficulty) of high panic
 check('night darkness summons the stalker warning', s.warn && s.night, `panic ${s.panic}`);
 await sleep(1200); await shot('7-stalker');
 const hp0 = s.hp; s = await until((v) => v.stats.attacks > 0, 12000);

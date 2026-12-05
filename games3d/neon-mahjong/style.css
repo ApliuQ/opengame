@@ -48,3 +48,6 @@ canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block}
 .menu .item.sel,.menu .item:hover{color:#fff;background:linear-gradient(90deg,transparent,rgba(255,58,168,.35),transparent)}
 .menu .item .v{float:right;color:#7af0ff;margin-left:28px}.menu .info{max-width:760px;font-size:16px;line-height:1.9;color:#efe4ea;text-align:center;margin:8px 0 22px}
 .menu table{border-collapse:collapse;margin:6px 0 24px;font-size:18px}.menu td{padding:5px 22px}.menu .hint{margin-top:26px;font-size:13px;color:#a99;letter-spacing:2px}
+
+.hn i{display:block;font-style:normal;font-size:12px;color:#b8c4dc;margin-top:2px}
+.guide{max-width:640px;margin:-8px auto 22px;padding:12px 16px;border-radius:10px;background:rgba(20,10,40,.85);font-size:14px;line-height:1.7;color:#dde;text-align:left}.guide:empty{display:none}.guide b{color:#7af0ff;margin-right:8px}.guide i{font-style:normal;color:#2ae0ff}.guide u{text-decoration:none;color:#ffe08a}
