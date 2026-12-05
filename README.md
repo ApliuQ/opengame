@@ -1,6 +1,6 @@
 # OpenGame 游戏合集
 
-用 [OpenGame](https://github.com/nexu-io/opengame) 工作流制作的 9 款原创游戏：5 款竖屏小游戏（Web / 微信 / 抖音 / 试玩广告），4 款 GPU 3D 游戏（Web / Windows 桌面版，面向 Steam）。所有截图都来自在 NVIDIA Tesla T4（D3D11 硬件加速）上的实测运行。
+用 [OpenGame](https://github.com/nexu-io/opengame) 工作流制作的 10 款原创游戏：5 款竖屏小游戏（Web / 微信 / 抖音 / 试玩广告），5 款 GPU 3D 游戏（Web / Windows 桌面版，面向 Steam）。所有截图都来自在 NVIDIA Tesla T4（D3D11 硬件加速）上的实测运行。
 
 ## 游戏列表
 
@@ -10,11 +10,12 @@
 | 2 | [筋斗云 · 云海飞驰](#筋斗云--云海飞驰) `cloud-racer` | 3D 飞行竞速 | Web、Windows | 驾筋斗云与五位神仙竞速三圈，穿金环、吃尾流、躲陨石雷云 |
 | 3 | [大闹天宫 · 万兵围战](#大闹天宫--万兵围战) `heaven-havoc` | 3D 割草生存 | Web、Windows | 同屏数百天兵，神通自动施放、升级三选一，第 5 分钟迎战二郎神 |
 | 4 | [星环堡垒 · 无尽防线](#星环堡垒--无尽防线) `star-bastion` | 3D 塔防肉鸽 | Web、Windows | 科幻月面守核心，六种防御塔、每波三选一抽卡、航道不断生长，25 波击溃三大 Boss |
-| 5 | 喵厨合成 `meow-merge` | 物理合成 | Web、微信、抖音、试玩广告 | 投放点心，同级碰撞合成，11 级从汤圆到满汉全席 |
-| 6 | 熊猫茶馆 `panda-tiles` | 三消堆叠 | Web、微信、抖音、试玩广告 | 多层茶点牌入 7 格茶盘，三张相同即消除，每日挑战 |
-| 7 | 狐火法师 `fox-survivor` | 割草肉鸽 | Web、微信、抖音、试玩广告 | 摇杆走位、自动施法、升级三选一，2 分 30 秒后 Boss 战 |
-| 8 | 挪车大师 `parking-jam` | 停车解谜 | Web、微信、抖音、试玩广告 | 车只能沿车头方向开走，40 关均由求解器验证有解 |
-| 9 | 企鹅冲冲冲 `penguin-jump` | 无尽跳跃 | Web、微信、抖音、试玩广告 | 按住左/右半屏控制方向，踩冰块一路向上 |
+| 5 | [霓虹雀神 · 肉鸽牌局](#霓虹雀神--肉鸽牌局) `neon-mahjong` | 3D 麻将肉鸽构筑 | Web、Windows | 雨夜霓虹麻雀馆，用顺子刻子七对胡牌按“筹码 × 倍率”爆分，24 种符咒构筑流派，闯 8 局 24 盲注 |
+| 6 | 喵厨合成 `meow-merge` | 物理合成 | Web、微信、抖音、试玩广告 | 投放点心，同级碰撞合成，11 级从汤圆到满汉全席 |
+| 7 | 熊猫茶馆 `panda-tiles` | 三消堆叠 | Web、微信、抖音、试玩广告 | 多层茶点牌入 7 格茶盘，三张相同即消除，每日挑战 |
+| 8 | 狐火法师 `fox-survivor` | 割草肉鸽 | Web、微信、抖音、试玩广告 | 摇杆走位、自动施法、升级三选一，2 分 30 秒后 Boss 战 |
+| 9 | 挪车大师 `parking-jam` | 停车解谜 | Web、微信、抖音、试玩广告 | 车只能沿车头方向开走，40 关均由求解器验证有解 |
+| 10 | 企鹅冲冲冲 `penguin-jump` | 无尽跳跃 | Web、微信、抖音、试玩广告 | 按住左/右半屏控制方向，踩冰块一路向上 |
 
 ## 快速开始
 
@@ -25,7 +26,7 @@ npm run build:3d   # 3D 游戏：输出 dist/3d/<游戏id>/
 npm test           # 小游戏逻辑测试 + mock wx/tt 运行小游戏包，报告写入 dist/port-report.json
 npm run test:3d    # 3D 游戏确定性模拟测试（AI 机器人自动通关）
 npm run serve      # http://localhost:8080 打开游戏大厅
-npm run desktop:pack:all   # 打包 4 款 3D 游戏的 Windows 桌面版到 desktop/out/
+npm run desktop:pack:all   # 打包 5 款 3D 游戏的 Windows 桌面版到 desktop/out/
 ```
 
 仓库里已提交构建好的 `dist/`：
@@ -38,7 +39,7 @@ npm run desktop:pack:all   # 打包 4 款 3D 游戏的 Windows 桌面版到 desk
 
 ## 3D 游戏（GPU · Windows / Steam）
 
-四款都用 Three.js WebGL2 渲染，键鼠 / 手柄操作，带画质档位（低 / 中 / 高）、音量与灵敏度设置、本地存档和自动降画质保帧。Windows 桌面版用 Electron 打包，可作为 Steam Depot 内容上传（尚未真实上架，见各游戏文档）。
+五款都用 Three.js WebGL2 渲染，键鼠 / 手柄操作，带画质档位（低 / 中 / 高）、音量与灵敏度设置、本地存档和自动降画质保帧。Windows 桌面版用 Electron 打包，可作为 Steam Depot 内容上传（尚未真实上架，见各游戏文档）。
 
 ### 棍破山河 · 火焰山篇
 
@@ -98,6 +99,21 @@ npm run desktop:pack:all   # 打包 4 款 3D 游戏的 Windows 桌面版到 desk
 | ![](docs/screenshots/star-bastion-1.jpg) | ![](docs/screenshots/star-bastion-2.jpg) | ![](docs/screenshots/star-bastion-3.jpg) |
 
 详细说明：[docs/星环堡垒-无尽防线.md](docs/星环堡垒-无尽防线.md)
+
+### 霓虹雀神 · 肉鸽牌局
+
+3D 麻将牌型肉鸽构筑（Neon Mahjong: Rogue Hands）。雨夜霓虹麻雀馆里，用 14 张手牌凑牌型爆分，赢下 8 局共 24 个盲注。
+
+- **玩法**：每个盲注 4 次出牌、3 次换牌。点选手牌组成顺子、刻子、对子、搭将、七对子乃至胡牌，按（牌型筹码 + 牌点）× 倍率计分，逐张结算并飘字。累计达到目标分过关。
+- **构筑**：过关后逛霓虹夜市：24 种符咒改写计分（招财猫、三元令、一色到底……按槽位顺序结算），秘谱升级牌型，金漆 / 翡翠 / 火漆附魔手牌，焚牌精简牌山。每局第三盲注是庄家，带断万、禁顺、紧手、高墙等 8 种规则。
+- **操作**：鼠标点选手牌，Enter 出牌，D 换牌，S 排序，夜市 1–4 购买、R 刷新，Esc 暂停；三档难度，动画速度 1–3×。
+- **实测**：确定性测试 23 项通过（AI 30 个种子普通难度 8 胜，难度梯度 10 / 8 / 4 胜）；浏览器真实键鼠 UI 测试 26/26（选牌、换牌、出牌计分、夜市购买刷新、庄家规则、失败结算与重开），58 FPS，无控制台报错。
+
+| 出牌计分 | 霓虹夜市 | 庄家 · 禁顺 |
+| --- | --- | --- |
+| ![](docs/screenshots/neon-mahjong-1.jpg) | ![](docs/screenshots/neon-mahjong-2.jpg) | ![](docs/screenshots/neon-mahjong-3.jpg) |
+
+详细说明：[docs/霓虹雀神-肉鸽牌局.md](docs/霓虹雀神-肉鸽牌局.md)
 
 ## 竖屏小游戏（微信 / 抖音 / TikTok 试玩广告）
 

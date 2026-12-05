@@ -1,0 +1,104 @@
+// Browser interaction test for Neon Mahjong: tile picking, play/discard, shop, boss blinds and results with real mouse and keyboard events on the GPU.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import puppeteer from 'puppeteer-core';
+
+const url = process.argv[2] || 'http://localhost:8080/3d/neon-mahjong/';
+const out = process.argv[3] || 'dist/3d/ui-mahjong';
+fs.mkdirSync(out, { recursive: true });
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'nm-ui-'));
+const browser = await puppeteer.launch({
+  executablePath: process.env.CHROME || 'C:/devin/chrome/chrome-win64/chrome.exe', headless: process.env.HEADFUL ? false : 'new',
+  args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--window-size=1600,900', '--user-data-dir=' + profile],
+  defaultViewport: { width: 1600, height: 900 }
+});
+const page = await browser.newPage();
+const errors = [];
+page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+let pass = 0, fail = 0;
+const check = (n, ok, info = '') => { ok ? pass++ : fail++; console.log(`${ok ? 'PASS' : 'FAIL'} ${n} ${info}`); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const st = () => page.evaluate(() => window.__omGame.getState());
+const until = async (pred, ms = 3000) => { const t0 = Date.now(); let v; do { v = await st(); if (pred(v)) return v; await sleep(80); } while (Date.now() - t0 < ms); return v; };
+const press = async (k, pred, ms = 1500) => { await page.keyboard.down(k); const v = await until(pred, ms); await page.keyboard.up(k); await sleep(150); return v; };
+
+const api = (fn, ...a) => page.evaluate(fn, ...a);
+const clickId = async (id) => { const p = await api((i) => window.__omGame.tileScreen(i), id); await page.mouse.move(p.x, p.y); await sleep(80); await page.mouse.click(p.x, p.y); await sleep(150); };
+const idle = () => until((v) => !v.anim, 15000);
+
+await page.goto(url, { waitUntil: 'load' });
+await page.waitForFunction(() => window.__omGame && window.__omGame.getState().mode === 'title', { timeout: 30000 });
+let s = await st();
+check('title menu shown on GPU', s.menu === '霓虹雀神' && !s.software, s.gpu);
+await sleep(3500); await page.screenshot({ path: `${out}/1-title.png` });
+await page.mouse.click(20, 880);
+s = await press('Enter', (v) => v.mode === 'play');
+check('Enter starts a run at blind select', s.mode === 'play' && s.phase === 'select' && s.ante === 1, `phase=${s.phase}`);
+await sleep(500); await page.screenshot({ path: `${out}/2-select.png` });
+s = await press('Enter', (v) => v.phase === 'play');
+check('Enter begins small blind with 14 tiles', s.phase === 'play' && s.hand.length === 14 && s.playsLeft === 4 && s.discLeft === 3);
+await sleep(900);
+let ids = await api(() => window.__omGame.handIds());
+await clickId(ids[0]); await clickId(ids[1]); s = await st();
+check('mouse click selects tiles', s.sel.length === 2 && s.sel.includes(ids[0]) && s.sel.includes(ids[1]));
+const tip = await api(() => getComputedStyle(document.querySelector('.hud .tip')).opacity);
+check('hover shows tile tooltip', +tip > 0.5, tip);
+await clickId(ids[0]); s = await st();
+check('clicking again deselects', s.sel.length === 1 && !s.sel.includes(ids[0]));
+check('selection previews hand score', s.preview && s.preview.total > 0, JSON.stringify(s.preview));
+s = await press('KeyD', (v) => v.discLeft === 2);
+check('D discards selection and refills', s.discLeft === 2 && s.hand.length === 14 && s.sel.length === 0);
+await sleep(700);
+s = await st(); ids = await api(() => window.__omGame.handIds());
+const pick = (() => { for (let i = 0; i < s.hand.length; i++) for (let j = i + 1; j < s.hand.length; j++) if (s.hand[i].split(':')[0] === s.hand[j].split(':')[0]) return [ids[i], ids[j]]; return [ids[0]]; })();
+for (const id of pick) await clickId(id);
+await page.screenshot({ path: `${out}/3-hand.png` });
+const pv = (await st()).preview;
+s = await press('Enter', (v) => v.anim);
+check('Enter plays hand with scoring animation', s.anim && s.playsLeft === 3, `hand=${pv && pv.hand}`);
+await sleep(1100); await page.screenshot({ path: `${out}/4-score.png` });
+s = await idle();
+check('played hand adds previewed score', s.score === pv.total, `${s.score} vs ${pv.total}`);
+const before = s.hand.join(); s = await press('KeyS', (v) => v.hand.join() !== before);
+check('S re-sorts hand', s.hand.join() !== before);
+s = await press('Escape', (v) => v.mode === 'pause'); check('Esc pauses', s.mode === 'pause' && s.menu === '暂停');
+await sleep(350); s = await press('Escape', (v) => v.mode === 'play'); check('Esc resumes', s.mode === 'play');
+await api(() => window.__omGame.sendAction({ type: 'autoplay' }));
+s = await until((v) => v.phase === 'shop' && !v.anim, 60000);
+await api(() => window.__omGame.sendAction({ type: 'autoplay', on: false }));
+check('clearing the blind opens the night market', s.phase === 'shop' && s.shop.length === 4, `phase=${s.phase}`);
+await api(() => window.__omGame.sendAction({ type: 'money', value: 60 })); await sleep(400);
+s = await st(); const nCh = s.charms.length + s.cons.length;
+await page.screenshot({ path: `${out}/5-shop.png` });
+s = await press('KeyR', (v) => v.money < 60); check('R rerolls the shop for money', s.money === 55, `money=${s.money}`);
+const box = await api(() => { const e = document.querySelector('.ware[data-i="0"]'); const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+await page.mouse.click(box.x, box.y); await sleep(300); s = await st();
+check('clicking a market item buys it', s.shop[0] === null && s.money < 55);
+s = await press('Digit2', (v) => v.shop[1] === null); check('number key buys item 2', s.shop[1] === null);
+check('purchases land in charm/consumable slots or hand levels', s.charms.length + s.cons.length > nCh || Object.values(s.levels).some((l) => l > 1));
+const slots = await api(() => document.querySelectorAll('.charms .slot:not(.empty)').length);
+check('charm slots render owned charms', slots === s.charms.length, `${slots}/${s.charms.length}`);
+s = await press('Enter', (v) => v.phase === 'select' && v.blind === 1); check('Enter advances to big blind', s.blind === 1);
+await api(() => window.__omGame.sendAction({ type: 'autoplay' }));
+s = await until((v) => (v.blind === 2 && v.phase === 'play') || v.mode === 'results', 90000);
+await api(() => window.__omGame.sendAction({ type: 'autoplay', on: false })); await sleep(1200);
+const bossCls = await api(() => document.querySelector('.hud .blind').classList.contains('boss'));
+check('dealer blind applies a boss rule', s.boss && bossCls, `boss=${s.boss}`);
+await page.screenshot({ path: `${out}/6-boss.png` });
+await api(() => window.__omGame.sendAction({ type: 'start', seed: 2 })); await api(() => window.__omGame.sendAction({ type: 'begin' }));
+for (let i = 0; i < 6; i++) { s = await idle(); if (s.mode !== 'play' || s.phase !== 'play') break; const h = await api(() => window.__omGame.handIds()); await api((id) => window.__omGame.sendAction({ type: 'select', ids: [id] }), h[0]); await press('Enter', (v) => v.anim || v.phase !== 'play'); }
+s = await until((v) => v.mode === 'results', 15000);
+check('weak single-tile plays lose and open results', s.mode === 'results' && s.phase === 'defeat' && s.menu === '输光离场', `menu=${s.menu}`);
+await sleep(600); await page.screenshot({ path: `${out}/7-results.png` });
+s = await press('Enter', (v) => v.mode === 'play' && v.phase === 'select', 2500);
+check('rematch from results', s.mode === 'play' && s.ante === 1);
+const stats = await api(() => window.__omGame.getStats());
+check('frame rate stays playable', stats.fps >= 30, `fps=${stats.fps} draws=${stats.drawCalls}`);
+const r = await api(() => window.__omGame.runSelfTests());
+check('runSelfTests', r.ok, JSON.stringify(r.checks));
+check('no console errors', errors.length === 0, errors.slice(0, 3).join(' | '));
+await browser.close();
+console.log(`\nMahjong UI tests: ${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

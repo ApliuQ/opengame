@@ -1,5 +1,6 @@
 // Headless playability tests for the 3D game: deterministic sim + autopilot bot across seeds and skill levels.
 import { testBastion } from './test3d-bastion.mjs';
+import { testMahjong } from './test3d-mahjong.mjs';
 import { Sim, mulberry, EMPTY_INPUT } from '../games3d/staff-legend/src/sim/sim.js';
 import { Bot } from '../games3d/staff-legend/src/sim/bot.js';
 import { groundY, constrain, ARENA } from '../games3d/staff-legend/src/sim/terrain.js';
@@ -128,5 +129,8 @@ check('expert run length 4-20 min', avgT > 240 && avgT < 1200, `avg=${Math.round
 }
 // ---- Star Bastion (tower defense roguelite) ----
 testBastion(check);
+
+// ---- Neon Mahjong (mahjong roguelike deckbuilder) ----
+testMahjong(check);
 console.log(`\n3D tests: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

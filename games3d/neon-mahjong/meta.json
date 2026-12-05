@@ -1,0 +1,13 @@
+{
+  "id": "neon-mahjong",
+  "title": "霓虹雀神",
+  "subtitle": "肉鸽牌局",
+  "en": "Neon Mahjong: Rogue Hands",
+  "genre": "3D mahjong roguelike deckbuilder",
+  "engine": "Three.js WebGL2",
+  "platforms": ["web", "windows-desktop", "steam"],
+  "controls": ["keyboard-mouse"],
+  "description": "雨夜霓虹麻雀馆里，用 14 张手牌凑出顺子、刻子、对子、七对子乃至胡牌，按“筹码 × 倍率”计分，赢下 8 局共 24 个盲注。每过一关逛一次夜市：买符咒改写计分规则、读秘谱升级牌型、用金漆翡翠火漆改造牌山，组出属于你的连锁爆分流派。",
+  "controlsText": "鼠标点选手牌 · Enter 出牌 · D 换牌 · S 排序 · 1-4 购买 · R 刷新 · Esc 暂停",
+  "themeColor": "#ff3aa8"
+}
