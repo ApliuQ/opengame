@@ -1,6 +1,6 @@
 # OpenGame 游戏合集
 
-用 [OpenGame](https://github.com/nexu-io/opengame) 工作流制作的 12 款原创游戏：5 款竖屏小游戏（Web / 微信 / 抖音 / 试玩广告），7 款 GPU 3D 游戏（Web / Windows 桌面版，面向 Steam）。所有截图都来自在 NVIDIA Tesla T4（D3D11 硬件加速）上的实测运行。
+用 [OpenGame](https://github.com/nexu-io/opengame) 工作流制作的 13 款原创游戏：5 款竖屏小游戏（Web / 微信 / 抖音 / 试玩广告），8 款 GPU 3D 游戏（Web / Windows 桌面版，面向 Steam）。所有截图都来自在 NVIDIA Tesla T4（D3D11 硬件加速）上的实测运行。
 
 ## 游戏列表
 
@@ -13,11 +13,12 @@
 | 5 | [霓虹雀神 · 肉鸽牌局](#霓虹雀神--肉鸽牌局) `neon-mahjong` | 3D 麻将肉鸽构筑 | Web、Windows | 雨夜霓虹麻雀馆，用顺子刻子七对胡牌按“筹码 × 倍率”爆分，24 种符咒构筑流派，闯 8 局 24 盲注 |
 | 6 | [雾港渔夫 · 深海秘闻](#雾港渔夫--深海秘闻) `fog-harbor` | 3D 开放海域钓鱼冒险 | Web、Windows | 驾船出海钓 19 种鱼、拼货舱、靠岸升级；入夜起雾，深渊之物伺机撞船，打捞 5 件遗物揭开沉船之谜 |
 | 7 | [六边小镇 · 田园拼图](#六边小镇--田园拼图) `hex-hamlet` | 3D 六边形地块拼图 | Web、Windows | 旋转拼接草地、森林、麦田、村庄、河流与铁路，边缘吻合得分，完美地块和规模任务奖励更多地块 |
-| 8 | 喵厨合成 `meow-merge` | 物理合成 | Web、微信、抖音、试玩广告 | 投放点心，同级碰撞合成，11 级从汤圆到满汉全席 |
-| 9 | 熊猫茶馆 `panda-tiles` | 三消堆叠 | Web、微信、抖音、试玩广告 | 多层茶点牌入 7 格茶盘，三张相同即消除，每日挑战 |
-| 10 | 狐火法师 `fox-survivor` | 割草肉鸽 | Web、微信、抖音、试玩广告 | 摇杆走位、自动施法、升级三选一，2 分 30 秒后 Boss 战 |
-| 11 | 挪车大师 `parking-jam` | 停车解谜 | Web、微信、抖音、试玩广告 | 车只能沿车头方向开走，40 关均由求解器验证有解 |
-| 12 | 企鹅冲冲冲 `penguin-jump` | 无尽跳跃 | Web、微信、抖音、试玩广告 | 按住左/右半屏控制方向，踩冰块一路向上 |
+| 8 | [律动星轨 · 银河节拍](#律动星轨--银河节拍) `pulse-rails` | 3D 四轨音乐节奏 | Web、Windows | 太空星轨上按 D F J K 击打飞来的音符，四首原创曲目、三档难度、长条、连击与超频，S–D 评级 |
+| 9 | 喵厨合成 `meow-merge` | 物理合成 | Web、微信、抖音、试玩广告 | 投放点心，同级碰撞合成，11 级从汤圆到满汉全席 |
+| 10 | 熊猫茶馆 `panda-tiles` | 三消堆叠 | Web、微信、抖音、试玩广告 | 多层茶点牌入 7 格茶盘，三张相同即消除，每日挑战 |
+| 11 | 狐火法师 `fox-survivor` | 割草肉鸽 | Web、微信、抖音、试玩广告 | 摇杆走位、自动施法、升级三选一，2 分 30 秒后 Boss 战 |
+| 12 | 挪车大师 `parking-jam` | 停车解谜 | Web、微信、抖音、试玩广告 | 车只能沿车头方向开走，40 关均由求解器验证有解 |
+| 13 | 企鹅冲冲冲 `penguin-jump` | 无尽跳跃 | Web、微信、抖音、试玩广告 | 按住左/右半屏控制方向，踩冰块一路向上 |
 
 ## 快速开始
 
@@ -28,7 +29,7 @@ npm run build:3d   # 3D 游戏：输出 dist/3d/<游戏id>/
 npm test           # 小游戏逻辑测试 + mock wx/tt 运行小游戏包，报告写入 dist/port-report.json
 npm run test:3d    # 3D 游戏确定性模拟测试（AI 机器人自动通关）
 npm run serve      # http://localhost:8080 打开游戏大厅
-npm run desktop:pack:all   # 打包 7 款 3D 游戏的 Windows 桌面版到 desktop/out/
+npm run desktop:pack:all   # 打包 8 款 3D 游戏的 Windows 桌面版到 desktop/out/
 ```
 
 仓库里已提交构建好的 `dist/`：
@@ -41,7 +42,7 @@ npm run desktop:pack:all   # 打包 7 款 3D 游戏的 Windows 桌面版到 desk
 
 ## 3D 游戏（GPU · Windows / Steam）
 
-七款都用 Three.js WebGL2 渲染，键鼠操作（前五款支持手柄），带画质档位（低 / 中 / 高）、音量与灵敏度设置、本地存档和自动降画质保帧。Windows 桌面版用 Electron 打包，可作为 Steam Depot 内容上传（尚未真实上架，见各游戏文档）。
+八款都用 Three.js WebGL2 渲染，键鼠操作（前五款支持手柄），带画质档位（低 / 中 / 高）、音量与灵敏度设置、本地存档和自动降画质保帧。Windows 桌面版用 Electron 打包，可作为 Steam Depot 内容上传（尚未真实上架，见各游戏文档）。
 
 ### 棍破山河 · 火焰山篇
 
@@ -155,6 +156,25 @@ npm run desktop:pack:all   # 打包 7 款 3D 游戏的 Windows 桌面版到 desk
 | ![](docs/screenshots/hex-hamlet-3.jpg) | ![](docs/screenshots/hex-hamlet-4.jpg) |
 
 详细说明：[docs/六边小镇-田园拼图.md](docs/六边小镇-田园拼图.md)
+
+### 律动星轨 · 银河节拍
+
+3D 四轨音乐节奏游戏（Pulse Rails: Galactic Beat）。音符沿着太空中的四条发光星轨飞来，到判定线时按 D F J K 击打；每个音符都是旋律的一部分，打中会奏出对应音高。
+
+- **玩法**：PERFECT ±45ms、GREAT ±90ms、GOOD ±135ms，错过扣生命，生命归零则失败。长条音符要按住到尾部。每 25 连击倍率 +0.1；PERFECT / GREAT 给超频充能，满了按空格 8 秒内得分翻倍。结算按准确率评 S–D，并标记全连。
+- **曲目**：四首 WebAudio 实时合成的原创曲目：晨曦航线 100 BPM、彗星追逐 124、极光回廊 138、超新星 168。谱面和音乐由同一份数据生成，节拍严格对齐；三档难度。
+- **操作**：D F J K 击打（也可点击轨道）、空格超频、Esc 暂停（可开自动演奏）；设置里可调音符速度和判定偏移。
+- **实测**：确定性测试 18 项通过（判定窗口、长条、超频、失败 / 通关，AI 在 4 首困难谱面全部 S 全连）；浏览器真实按键 UI 测试 17/17（真实 D F J K 按音符时机击打 15/15 PERFECT、MISS 扣血、超频、暂停冻结时钟、失败结算、自动演奏《超新星》困难 S 评级通关），无控制台报错；Windows 桌面版在 T4 上以 60 FPS 硬件加速运行。
+
+| 标题 | 演奏中 | 超频 |
+| --- | --- | --- |
+| ![](docs/screenshots/pulse-rails-1.jpg) | ![](docs/screenshots/pulse-rails-2.jpg) | ![](docs/screenshots/pulse-rails-3.jpg) |
+
+| 超新星 · 困难 | 结算 |
+| --- | --- |
+| ![](docs/screenshots/pulse-rails-4.jpg) | ![](docs/screenshots/pulse-rails-5.jpg) |
+
+详细说明：[docs/律动星轨-银河节拍.md](docs/律动星轨-银河节拍.md)
 
 ## 竖屏小游戏（微信 / 抖音 / TikTok 试玩广告）
 

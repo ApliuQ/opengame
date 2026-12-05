@@ -3,6 +3,7 @@ import { testBastion } from './test3d-bastion.mjs';
 import { testMahjong } from './test3d-mahjong.mjs';
 import { testHarbor } from './test3d-harbor.mjs';
 import { testHex } from './test3d-hex.mjs';
+import { testPulse } from './test3d-pulse.mjs';
 import { Sim, mulberry, EMPTY_INPUT } from '../games3d/staff-legend/src/sim/sim.js';
 import { Bot } from '../games3d/staff-legend/src/sim/bot.js';
 import { groundY, constrain, ARENA } from '../games3d/staff-legend/src/sim/terrain.js';
@@ -140,5 +141,8 @@ testHarbor(check);
 
 // ---- Hex Hamlet (hex tile-placement builder) ----
 testHex(check);
+
+// ---- Pulse Rails (four-lane rhythm game) ----
+testPulse(check);
 console.log(`\n3D tests: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

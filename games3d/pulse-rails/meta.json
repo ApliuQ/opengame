@@ -1,0 +1,13 @@
+{
+  "id": "pulse-rails",
+  "title": "律动星轨",
+  "subtitle": "银河节拍",
+  "en": "Pulse Rails: Galactic Beat",
+  "genre": "3D four-lane rhythm game",
+  "engine": "Three.js WebGL2",
+  "platforms": ["web", "windows-desktop", "steam"],
+  "controls": ["keyboard-mouse"],
+  "description": "四轨下落式音乐节奏游戏：音符沿着太空中的发光轨道飞来，在判定线上按 D F J K 击打，长按音符要按住到结束。四首程序化原创曲目（100–168 BPM）、三档难度，Perfect / Great / Good 判定、连击倍率、生命值与超频（Overdrive）双倍得分，结算给出 S–D 评级与全连标记。",
+  "controlsText": "D F J K 击打 · 空格 超频 · Esc 暂停",
+  "themeColor": "#40e0ff"
+}
