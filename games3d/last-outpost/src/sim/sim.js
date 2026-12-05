@@ -202,7 +202,7 @@ export class Sim {
       } else if (z.state === 'tear') {
         const o = winOut(w, 0.75); z.x += (o.x - z.x) * Math.min(1, h * 6); z.z += (o.z - z.z) * Math.min(1, h * 6); z.yaw = Math.atan2(-w.n[0], -w.n[1]);
         if (w.planks <= 0) { z.state = 'climb'; z.st = 0; this.ev('climb', { id: z.id, win: w.id }); }
-        else if (dP > CFG.attackR + 0.35 && (z.st += h) >= CFG.plankT) { z.st = 0; w.planks--; this.ev('plank', { win: w.id, n: w.planks, torn: true }); }
+        else if ((z.st += h) >= CFG.plankT) { z.st = 0; w.planks--; this.ev('plank', { win: w.id, n: w.planks, torn: true }); }
       } else if (z.state === 'climb') {
         z.st += h / CFG.climbT; const a = winOut(w, 0.75), b = winIn(w, 0.85), k = Math.min(1, z.st);
         z.x = a.x + (b.x - a.x) * k; z.z = a.z + (b.z - a.z) * k; z.y = Math.sin(k * Math.PI) * 0.75; if (k >= 1) { z.state = 'chase'; z.y = 0; }
@@ -217,8 +217,10 @@ export class Sim {
       else if (z.state === 'chase' || dP < 3) { const ty = Math.atan2(P.x - z.x, P.z - z.z); let dy = ty - z.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); z.yaw += dy * Math.min(1, h * 8); }
       // Attacks: wind-up then strike if the player is still in reach (works through windows too).
       z.atkCd -= h;
-      if (z.swingT > 0) { z.swingT -= h; if (z.swingT <= 0) { if (Math.hypot(P.x - z.x, P.z - z.z) < CFG.attackR + 0.45 && !this.over) this.hurt(z.dmg, 'zombie'); z.atkCd = CFG.attackCd; } }
-      else if (z.atkCd <= 0 && (z.state === 'chase' || z.state === 'tear') && dP < CFG.attackR && z.stagger <= 0) { z.swingT = 0.42; this.ev('swing', { id: z.id }); }
+      // Through a window only once the barricade is nearly gone (two planks or fewer); intact boards block swipes.
+      const reach = z.state === 'chase' || (z.state === 'tear' && w.planks <= 2);
+      if (z.swingT > 0) { z.swingT -= h; if (z.swingT <= 0) { if (reach && Math.hypot(P.x - z.x, P.z - z.z) < CFG.attackR + 0.45 && !this.over) this.hurt(z.dmg, 'zombie'); z.atkCd = CFG.attackCd; } }
+      else if (z.atkCd <= 0 && reach && dP < CFG.attackR && z.stagger <= 0) { z.swingT = 0.42; this.ev('swing', { id: z.id }); }
       z.hx = z.x + Math.sin(z.yaw) * 0.12 * z.scale; z.hz = z.z + Math.cos(z.yaw) * 0.12 * z.scale;
     }
     // Separation between zombies and against the player; inside zombies also collide with walls and props.
