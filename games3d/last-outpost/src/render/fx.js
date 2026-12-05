@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { POWERUPS } from '../sim/data.js';
 
-const metal = new THREE.MeshStandardMaterial({ color: 0x1c1e22, roughness: 0.4, metalness: 0.6 }), wood = new THREE.MeshStandardMaterial({ color: 0x4a2e1a, roughness: 0.75 }), steel = new THREE.MeshStandardMaterial({ color: 0x3a3e46, roughness: 0.3, metalness: 0.8 });
+const metal = new THREE.MeshStandardMaterial({ color: 0x1c1e22, roughness: 0.4, metalness: 0.6 }), wood = new THREE.MeshStandardMaterial({ color: 0x4a2e1a, roughness: 0.75 }), steel = new THREE.MeshStandardMaterial({ color: 0x3a3e46, roughness: 0.3, metalness: 0.8 }), skin = new THREE.MeshStandardMaterial({ color: 0x8a6650, roughness: 0.8 }), sleeve = new THREE.MeshStandardMaterial({ color: 0x3a4430, roughness: 0.9 });
 const glowM = new THREE.MeshStandardMaterial({ color: 0x40ff9a, emissive: 0x40ff9a, emissiveIntensity: 2 });
 const box = (w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); return o; };
 function gun(kind) {
@@ -12,7 +12,7 @@ function gun(kind) {
   else if (kind === 'smg') g.add(box(0.07, 0.09, 0.42, metal, 0, 0, -0.12), box(0.04, 0.18, 0.05, metal, 0, -0.12, -0.12), box(0.05, 0.1, 0.06, metal, 0, -0.08, 0.04));
   else if (kind === 'rifle' || kind === 'lmg') g.add(box(0.07, 0.1, 0.62, metal, 0, 0, -0.2), box(0.06, 0.12, 0.22, wood, 0, -0.03, 0.18), box(kind === 'lmg' ? 0.14 : 0.05, kind === 'lmg' ? 0.12 : 0.2, kind === 'lmg' ? 0.14 : 0.06, metal, 0, -0.13, -0.15), box(0.03, 0.03, 0.3, metal, 0, 0.02, -0.6));
   else g.add(box(0.09, 0.1, 0.4, metal, 0, 0, -0.1), box(0.11, 0.11, 0.08, glowM, 0, 0, -0.32), box(0.05, 0.13, 0.06, metal, 0, -0.1, 0.03));
-  g.add(box(0.012, 0.025, 0.02, steel, 0, 0.055, -0.02)); g.scale.setScalar(0.75);
+  g.add(box(0.012, 0.025, 0.02, steel, 0, 0.055, -0.02), box(0.075, 0.075, 0.24, skin, 0.035, -0.12, 0.16), box(0.07, 0.07, 0.26, sleeve, -0.08, -0.1, kind === 'pistol' ? 0.05 : -0.22)); g.scale.setScalar(0.75);
   g.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.renderOrder = 10; } });
   return g;
 }
@@ -22,7 +22,7 @@ export class FX {
     this.hand = new THREE.Group(); camera.add(this.hand);
     this.flash = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffd070, toneMapped: false, transparent: true })); this.flash.visible = false; this.hand.add(this.flash);
     this.flashL = new THREE.PointLight(0xffb050, 0, 9, 2); this.hand.add(this.flashL);
-    this.torch = new THREE.SpotLight(0xfff0d8, 26, 30, 0.42, 0.5, 1.4); this.torch.position.set(0.1, 0, -0.9); this.torch.target.position.set(0, -0.3, -6);
+    this.torch = new THREE.SpotLight(0xfff0d8, 12, 28, 0.45, 0.65, 2); this.torch.position.set(0.1, 0, -0.9); this.torch.target.position.set(0, -0.3, -6);
     this.fill = new THREE.PointLight(0xc8d4ff, 0.6, 1.2, 2); this.fill.position.set(0.1, 0.2, -0.1); camera.add(this.fill); camera.add(this.torch, this.torch.target);
     // Tracers and sparks share one line segment pool and one points pool.
     this.trMax = 64; const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.trMax * 6), 3)); this.tr = new THREE.LineSegments(tg, new THREE.LineBasicMaterial({ color: 0xffe0a0, transparent: true, opacity: 0.8, toneMapped: false })); this.tr.frustumCulled = false; scene.add(this.tr); this.trs = [];
