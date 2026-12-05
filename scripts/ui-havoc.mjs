@@ -40,7 +40,7 @@ check('W moves forward (-z)', s.z < z0 - 3, `dz=${(s.z - z0).toFixed(1)}`);
 const x0 = s.x;
 s = await press('KeyD', (v) => v.x > x0 + 3, 2500);
 check('D moves right', s.x > x0 + 3, `dx=${(s.x - x0).toFixed(1)}`);
-const x1 = s.x; await page.keyboard.down('KeyA'); await sleep(120); await page.keyboard.press('Space'); await sleep(260); await page.keyboard.up('KeyA'); s = await st();
+const x1 = s.x; await page.keyboard.down('KeyA'); await sleep(120); await page.keyboard.down('Space'); await sleep(100); await page.keyboard.up('Space'); await sleep(160); await page.keyboard.up('KeyA'); s = await st();
 check('Space dashes', x1 - s.x > 4, `dx=${(x1 - s.x).toFixed(1)}`);
 s = await until((v) => v.phase === 'levelup', 60000);
 check('level-up offers choices', s.phase === 'levelup' && s.choices && s.choices.length >= 2 && new Set(s.choices).size === s.choices.length, JSON.stringify(s.choices));

@@ -8,6 +8,7 @@ import { Sim, CFG, KINDS, SKILLS, DIFF, EMPTY } from './sim/sim.js';
 import { botInput, botPick } from './sim/bot.js';
 import { buildArena } from './render/world.js';
 import { Horde } from './render/horde.js';
+import { makeErlang } from './render/erlang.js';
 import { Particles, Rings } from '../../staff-legend/src/render/fx.js';
 import { makeCharacter } from '../../staff-legend/src/render/rig.js';
 import { playerPose, applyPose } from '../../staff-legend/src/render/anim.js';
@@ -43,7 +44,7 @@ const fx = new Particles(scene, 5000), rings = new Rings(scene), input = new Inp
 ui.menu.onSound = () => audio.play('ui');
 
 const hero = makeCharacter('player'); hero.root.traverse((m) => { if (m.isMesh) m.castShadow = true; }); scene.add(hero.root);
-const boss = makeCharacter('chief'); boss.root.scale.setScalar(1.25); boss.root.traverse((m) => { if (m.isMesh) m.castShadow = true; }); boss.root.visible = false; scene.add(boss.root);
+const boss = makeErlang(); boss.root.scale.setScalar(1.25); boss.root.traverse((m) => { if (m.isMesh) m.castShadow = true; }); boss.root.visible = false; scene.add(boss.root);
 const add = (c) => new THREE.MeshBasicMaterial({ color: c, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
 const fireRing = new THREE.Mesh(new THREE.RingGeometry(0.2, 1, 48).rotateX(-Math.PI / 2), add(0xff6a1a)); fireRing.material.opacity = 0.35; scene.add(fireRing);
 const clones = Array.from({ length: 4 }, () => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 2.2, 8), new THREE.MeshStandardMaterial({ color: 0xffc040, emissive: 0xff9a20, emissiveIntensity: 2.2, metalness: 0.8 })); m.rotation.z = Math.PI / 2; scene.add(m); return m; });
