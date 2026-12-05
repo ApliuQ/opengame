@@ -22,7 +22,11 @@ export class Input {
     });
     addEventListener('mouseup', (e) => { if (e.button === 0) this.mouse.l = false; if (e.button === 2) this.mouse.r = false; if (e.button === 1) this.mouse.m = false; });
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-    document.addEventListener('pointerlockchange', () => { this.locked = document.pointerLockElement === canvas; });
+    document.addEventListener('pointerlockchange', () => {
+      const was = this.locked; this.locked = document.pointerLockElement === canvas;
+      // Browsers swallow the first Esc to release pointer lock, so treat a lost lock as a pause request.
+      if (was && !this.locked && this.wantLock) this.onLockLost?.();
+    });
     addEventListener('mousemove', (e) => { if (this.locked) { this.look.dx += e.movementX * 0.0024 * this.sens; this.look.dy += e.movementY * 0.0024 * this.sens * (this.invertY ? -1 : 1); } });
   }
   lock() { this.wantLock = true; if (!this.locked) this.canvas.requestPointerLock?.(); }

@@ -52,6 +52,7 @@ const fx = new Particles(scene, settings.quality === 'low' ? 2500 : 6000);
 const rings = new Rings(scene);
 const trail = new Trail(scene, 16, 0xffe0a0);
 const input = new Input(canvas);
+input.onLockLost = () => { if (G.mode === 'play' && !G.auto && !ui.cur) pauseMenu(); };
 const audio = new Audio();
 const ui = new UI(document.getElementById('ui'));
 ui.onSound = () => audio.play('ui');
@@ -132,6 +133,7 @@ function syncActors(dt, time) {
 }
 
 // —— camera ——
+const camRay = new THREE.Raycaster();
 function updateCamera(dt) {
   const c = G.cam, p = G.sim.player, s = G.sim;
   const look = input.takeLook();
@@ -153,6 +155,10 @@ function updateCamera(dt) {
   const cp = Math.cos(c.pitch);
   let x = c.tgt.x - Math.sin(c.yaw) * cp * c.dist, z = c.tgt.z - Math.cos(c.yaw) * cp * c.dist, y = c.tgt.y + Math.sin(c.pitch) * c.dist;
   x += Math.cos(c.yaw) * -0.55; z += Math.sin(c.yaw) * 0.55;
+  v2.set(x - c.tgt.x, y - c.tgt.y, z - c.tgt.z); const full = v2.length(); v2.divideScalar(full || 1);
+  camRay.set(c.tgt, v2); camRay.far = full;
+  const hit = camRay.intersectObjects(world.occluders, true)[0];
+  if (hit) { const d = Math.max(0.8, hit.distance - 0.35); x = c.tgt.x + v2.x * d; y = c.tgt.y + v2.y * d; z = c.tgt.z + v2.z * d; }
   const gy = groundY(x, z) + 0.6;
   if (y < gy) y = gy;
   c.pos.set(x, y, z);
@@ -233,7 +239,7 @@ function handleEvents() {
       case 'drink': audio.play('drink'); break;
       case 'heal': fx.heal(ev.x, ev.y, ev.z); audio.play('heal'); break;
       case 'spell': fx.gold(ev.x, ev.y + 1, ev.z, 70); audio.play('spell'); rings.add(ev.x, ev.y, ev.z, { color: 0xffd040, r1: 3, life: 0.6 }); break;
-      case 'fizzle': audio.play('ui'); ui.toast(p.spellCd > 0 ? '定身术冷却中' : '法力不足'); break;
+      case 'fizzle': audio.play('ui'); ui.toast({ cd: '定身术冷却中', mana: '法力不足', target: '附近没有可定身的目标' }[ev.reason] || '法力不足'); break;
       case 'alert': audio.play('growl'); break;
       case 'windup': if (ev.big) { audio.play('growl'); const a = G.actors.get(ev.id); if (a) { a.flash = 0.12; } } break;
       case 'slam': fx.dust(ev.x, ev.y, ev.z, 26, 1.6); audio.play('boom'); shake(ev.shake); rings.add(ev.x, ev.y, ev.z, { color: 0xc8a070, r1: 5, life: 0.5, opacity: 0.6 }); break;
@@ -255,8 +261,8 @@ function handleEvents() {
       case 'rest': fx.gold(p.x, p.y + 1, p.z, 50); saveGame(); break;
       case 'upgrade': audio.play('pickup'); fx.gold(p.x, p.y + 1, p.z, 40); saveGame(); break;
       case 'gate': ui.banner('赤焰虎王', '火焰山 · 守关妖王', 3.5); audio.setMusic('boss'); audio.play('roar'); world.setGate(true); break;
-      case 'death': audio.play('death'); ui.banner('身死道消', '于土地庙重生 · 遗失半数灵蕴', 4); G.deadT = 0; audio.setMusic('silent'); break;
-      case 'respawn': audio.setMusic('calm'); world.setGate(false); spawnActors(); saveGame(); break;
+      case 'death': audio.play('death'); ui.banner('身死道消', ev.lost > 0 ? `于土地庙重生 · 遗失灵蕴 ${ev.lost}` : '于土地庙重生', 4); G.deadT = 0; audio.setMusic('silent'); break;
+      case 'respawn': G.cam.yaw = p.face; G.cam.pitch = 0.25; G.cam.tgt.set(p.x, p.y + 1.55, p.z); audio.setMusic('calm'); world.setGate(false); spawnActors(); saveGame(); break;
       case 'victory': audio.setMusic('silent'); audio.play('victory'); ui.banner('得胜', '赤焰虎王 · 已伏诛', 5); world.setGate(false); saveGame(); break;
     }
   }
@@ -383,7 +389,7 @@ function frame(now) {
   if (G.mode === 'gallery') { galleryFrame(dt); composer.render(); return; }
   if (G.mode === 'title' || !G.sim) {
     ui.nav(input);
-    const a = time * 0.05; camera.position.set(Math.sin(a) * 30, groundY(0, -150) + 14, -150 + Math.cos(a) * 30); camera.lookAt(0, groundY(0, -170) + 4, -170);
+    const a = time * 0.05; camera.position.set(Math.sin(a) * 46, groundY(0, -150) + 32, -150 + Math.cos(a) * 46); camera.lookAt(0, groundY(0, -170) + 4, -170);
     world.update(dt, time, 0, groundY(0, -160), -160, camera.position);
     for (const f of world.fires) if (Math.random() < 0.5) fx.fire(f.x, f.y, f.z, f.s);
   } else {

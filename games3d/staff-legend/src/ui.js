@@ -48,7 +48,7 @@ export class UI {
     this.nums = this.nums.filter((n) => !n.dead);
   }
   // —— menus ——
-  open(m) { this.cur = m; this.bannerT = 0; this.el.banner.style.opacity = 0; this.sel = Math.max(0, m.items.findIndex((i) => !i.disabled)); this.render(); }
+  open(m) { if (this.cur !== m) this.openedAt = performance.now(); this.cur = m; this.bannerT = 0; const b = this.el.banner; b.style.transition = 'none'; b.style.opacity = 0; void b.offsetWidth; b.style.transition = ''; this.sel = Math.max(0, m.items.findIndex((i) => !i.disabled)); this.render(); }
   close() { this.cur = null; this.el.menu.classList.remove('show'); this.el.menu.innerHTML = ''; }
   render() {
     const m = this.cur, el = this.el.menu; if (!m) return;
@@ -66,7 +66,8 @@ export class UI {
   move(d) { const m = this.cur; if (!m) return; const n = m.items.length; let s = this.sel; for (let k = 0; k < n; k++) { s = (s + d + n) % n; if (!m.items[s].disabled) break; } this.sel = s; this.onSound?.(); this.render(); }
   adjust(d) { const it = this.cur?.items[this.sel]; if (it?.adjust) { it.adjust(d); this.onSound?.(); this.render(); } }
   activate(d = 1) { const it = this.cur?.items[this.sel]; if (!it || it.disabled) return; this.onSound?.(); if (it.adjust && !it.act) return this.adjust(d); it.act?.(); if (this.cur) this.render(); }
-  back() { if (this.cur?.back) { this.onSound?.(); this.cur.back(); } }
+  // Ignore a back request in the same key press that opened the menu (e.g. Esc that also released pointer lock).
+  back() { if (performance.now() - (this.openedAt || 0) < 250) return; if (this.cur?.back) { this.onSound?.(); this.cur.back(); } }
   nav(inp) {
     if (!this.cur) return;
     if (inp.pressed('up')) this.move(-1); if (inp.pressed('down')) this.move(1);

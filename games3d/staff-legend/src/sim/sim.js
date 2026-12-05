@@ -56,7 +56,7 @@ export class Sim {
     this.deadT = 0;
     this.spawnEnemies();
     this.pickups = PICKUPS.filter((k) => !this.save.pickups.includes(k.id)).map((k) => Object.assign({}, k));
-    if (!first) this.emit('respawn');
+    if (!first) { this.player.iframe = 2.5; this.emit('respawn'); }
   }
 
   spawnEnemies() {
@@ -328,13 +328,13 @@ export class Sim {
 
   castSpell() {
     const p = this.player, S = PLAYER.spell;
-    if (p.spellCd > 0 || p.mana < S.cost) { this.emit('fizzle'); return; }
+    if (p.spellCd > 0 || p.mana < S.cost) { this.emit('fizzle', { reason: p.spellCd > 0 ? 'cd' : 'mana' }); return; }
     let tgt = p.lock && dist(p, p.lock) <= S.range ? p.lock : null;
     if (!tgt) {
       let bd = S.range;
       for (const e of this.enemies) { if (e.state === 'dead') continue; const d = dist(p, e); if (d < bd) { bd = d; tgt = e; } }
     }
-    if (!tgt) { this.emit('fizzle'); return; }
+    if (!tgt) { this.emit('fizzle', { reason: 'target' }); return; }
     p.mana -= S.cost; p.spellCd = S.cd; p.state = 'cast'; p.t = 0; p.vx = p.vz = 0;
     p.face = angTo(p, tgt);
     tgt.frozen = tgt.def.boss ? S.bossFreeze : S.freeze;
@@ -424,7 +424,8 @@ export class Sim {
     if (p.hp <= 0) {
       p.hp = 0; p.state = 'dead'; p.t = 0; this.deadT = 0; this.save.deaths++;
       p.vx = p.vz = 0;
-      this.emit('death');
+      const lost = Math.floor(this.save.spirit / 2); this.save.spirit -= lost;
+      this.emit('death', { lost });
       return true;
     }
     p.state = knock ? 'down' : 'hurt'; p.t = 0;

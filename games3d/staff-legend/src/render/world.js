@@ -130,7 +130,7 @@ function fireLight(scene, fires, x, y, z, s = 1) {
 
 function structures(scene, fires) {
   const stone = mat(0x8a8276, { roughness: 0.9 }), dark = mat(0x3a332c), wood = mat(0x5a2a1a, { roughness: 0.7 }), red = mat(0x8a2018, { roughness: 0.6 }), tile = mat(0x2e2a2a, { roughness: 0.7 }), gold = mat(0xc89a3a, { metalness: 0.7, roughness: 0.35 });
-  const g = new THREE.Group(); scene.add(g);
+  const g = new THREE.Group(); scene.add(g); scene.userData.structures = g;
   // 石桥
   const by = groundY(0, -105);
   g.add(box(8.8, 0.8, BRIDGE.z0 - BRIDGE.z1 + 2, stone, 0, by - 0.4, (BRIDGE.z0 + BRIDGE.z1) / 2));
@@ -221,7 +221,7 @@ export function buildWorld(scene, quality = 'high') {
   structures(scene, fires);
   const wall = gateWall(); scene.add(wall);
   return {
-    sky, sun, fires, wall, quality: q,
+    sky, sun, fires, wall, quality: q, occluders: [scene.userData.structures],
     setGate(on) { wall.visible = on || wall.material.uniforms.k.value > 0.01; wall.userData.on = on; },
     update(dt, time, px, py, pz, camPos) {
       sky.position.copy(camPos); sky.material.uniforms.time.value = time;

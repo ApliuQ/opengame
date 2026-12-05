@@ -64,7 +64,7 @@ export const ENEMIES = {
 
 export const SHRINES = [
   { id: 0, name: '山门土地庙', x: 0, z: 2 },
-  { id: 1, name: '古寺土地庙', x: 1.5, z: -184 },
+  { id: 1, name: '古寺土地庙', x: 1.5, z: -187 },
   { id: 2, name: '雾门土地庙', x: 1.5, z: -225 }
 ];
 
