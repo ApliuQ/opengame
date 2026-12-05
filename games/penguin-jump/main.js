@@ -81,6 +81,9 @@ const title = {
     drawFish(ctx, W / 2 - 200, H * 0.4, t);
     drawFish(ctx, W / 2 + 200, H * 0.33, t);
     text(ctx, `最高 ${app.data.best || 0} 米　小鱼干 ${app.data.fish || 0}`, W / 2, H * 0.62, 32, '#fff', { stroke: '#000', strokeW: 7 });
+    const y0 = Math.min(H * 0.7, H - app.safeBottom - 250);
+    this.buttons[0].y = y0;
+    this.buttons[1].y = y0 + 138;
     app.drawButtons(ctx);
   },
 };
@@ -113,6 +116,7 @@ const play = {
         B({ x: 180, y: H * 0.42, w: 360, h: 100, label: '继续', size: 40, color: '#3a86ff', primary: true, onTap: () => this.setState('play') }),
         B({ x: 180, y: H * 0.42 + 130, w: 360, h: 90, label: '重新开始', size: 34, color: '#8338ec', onTap: () => app.go('play') }),
         B({ x: 180, y: H * 0.42 + 250, w: 360, h: 90, label: '返回首页', size: 34, color: '#6c757d', onTap: () => app.go('title') }),
+        B({ x: 180, y: H * 0.42 + 360, w: 360, h: 76, label: app.audio.isMuted() ? '声音：关' : '声音：开', size: 28, color: '#2a9d8f', onTap: () => { app.audio.setMuted(!app.audio.isMuted()); this.setState('pause'); } }),
       ];
     } else if (s === 'revive') {
       this.buttons = [
@@ -152,7 +156,7 @@ const play = {
     if (app.data.games % 2 === 0) app.platform.showInterstitial();
     this.setState('over');
   },
-  onHide() { if (this.state === 'play') this.setState('pause'); },
+  onHide() { this.keys = {}; this.hold = null; if (this.state === 'play') this.setState('pause'); },
   key(e) {
     this.keys[e.key.toLowerCase()] = e.type === 'down';
     if (e.type === 'down' && this.state === 'play' && (e.key === 'p' || e.key === 'Escape')) { this.setState('pause'); return true; }
@@ -171,7 +175,7 @@ const play = {
     if (this.forceDir !== undefined && this.forceDir !== null) dir = this.forceDir;
     this.dir = dir;
     const w = this.w;
-    w.step(dt, dir);
+    w.advance(dt, dir);
     const target = w.p.y - app.H * 0.42;
     if (target < this.camY) this.camY = target;
     for (const ev of w.events.splice(0)) {
@@ -204,12 +208,16 @@ const play = {
     if (w.rocket > 0) {
       for (let i = 0; i < 3; i++) app.particles.burst(p.x + (Math.random() - 0.5) * 30, py + 60, { count: 1, colors: ['#ff9f1c', '#ffbe0b', '#ff006e'], speed: 200, angle: Math.PI / 2, spread: 0.6, gravity: 0, life: 0.4 });
     }
-    ctx.save();
-    ctx.translate(p.x, py + 65 - hh / 2);
-    ctx.scale(p.face, 1);
-    ctx.rotate(clamp(p.vx / 2400, -0.25, 0.25) * p.face);
-    if (im) ctx.drawImage(im, -ww / 2, -hh / 2, ww, hh); else { ctx.fillStyle = '#222'; ctx.fillRect(-30, -50, 60, 100); }
-    ctx.restore();
+    // Draw a wrapped copy near the side edges so the penguin is never cut in half.
+    for (const ox of [0, p.x < ww / 2 ? W : p.x > W - ww / 2 ? -W : null]) {
+      if (ox === null) continue;
+      ctx.save();
+      ctx.translate(p.x + ox, py + 65 - hh / 2);
+      ctx.scale(p.face, 1);
+      ctx.rotate(clamp(p.vx / 2400, -0.25, 0.25) * p.face);
+      if (im) ctx.drawImage(im, -ww / 2, -hh / 2, ww, hh); else { ctx.fillStyle = '#222'; ctx.fillRect(-30, -50, 60, 100); }
+      ctx.restore();
+    }
     app.particles.draw(ctx);
     app.floats.draw(ctx);
     const top = app.safeTop;

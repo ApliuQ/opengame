@@ -1,6 +1,7 @@
 // 企鹅冲冲冲：跳跃物理与平台生成（纯逻辑）。坐标 y 向下为正，向上跳 y 变小。
 export const PW = 128;
 export const PH = 30;
+export const FIXED_DT = 1 / 60;
 
 export class JumpWorld {
   constructor(t, W, startY, seed = 1) {
@@ -44,6 +45,11 @@ export class JumpWorld {
       if (this.rnd() < 0.3) this.fish.push({ x: 40 + this.rnd() * (this.W - 80), y: this.topY - 70 - this.rnd() * 40, got: false });
     }
   }
+  // Fixed 60 Hz stepping so jump height does not depend on the display refresh rate.
+  advance(dt, dir) {
+    this.acc = Math.min(0.25, (this.acc || 0) + dt);
+    while (this.acc >= FIXED_DT - 1e-9) { this.acc -= FIXED_DT; this.step(FIXED_DT, dir); }
+  }
   step(dt, dir) {
     const p = this.p;
     const t = this.t;
@@ -55,8 +61,8 @@ export class JumpWorld {
     else p.vy += t.gravity * dt;
     p.x += p.vx * dt;
     p.y += p.vy * dt;
-    if (p.x < -30) p.x += this.W + 60;
-    if (p.x > this.W + 30) p.x -= this.W + 60;
+    if (p.x < 0) p.x += this.W;
+    if (p.x >= this.W) p.x -= this.W;
     p.squash = Math.max(0, p.squash - dt * 4);
     for (const pl of this.plats) {
       if (pl.type === 'move') { pl.x += pl.vx * dt; if (pl.x < PW / 2 || pl.x > this.W - PW / 2) { pl.vx = -pl.vx; pl.x = Math.max(PW / 2, Math.min(this.W - PW / 2, pl.x)); } }

@@ -6,7 +6,7 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { generate as tilesGen, greedySolvable, verifySolution } from '../games/panda-tiles/board.js';
 import { generate as parkGen, solvable } from '../games/parking-jam/board.js';
-import { World } from '../games/meow-merge/world.js';
+import { World, DISHES, TRAY_DEPTH, mulberry32 } from '../games/meow-merge/world.js';
 import { Sim } from '../games/fox-survivor/sim.js';
 import { JumpWorld } from '../games/penguin-jump/world.js';
 
@@ -49,6 +49,26 @@ const check = (group, name, ok, detail = '') => {
   check('parking-jam', '1-40 关全部可解', ok === 40, `${ok}/40`);
 }
 {
+  // Always dropping in the centre must overflow the classic tray well before 300 drops.
+  const t = tuningOf('meow-merge');
+  const runs = [1, 2, 3].map((seed) => {
+    const rng = mulberry32(seed), danger = 274, w = new World({ left: 40, right: 680, floor: danger + TRAY_DEPTH.classic, gravity: t.gravity, bounce: t.bounce });
+    const wts = [30, 26, 20, 14, 10];
+    let over = 0;
+    for (let d = 0; d < 300; d++) {
+      let r = rng() * 100, lv = 0; for (let i = 0; i < wts.length; i++) { r -= wts[i]; if (r <= 0) { lv = i; break; } }
+      w.add(d < 3 ? d % 2 : lv, 360 + (rng() - 0.5) * 4, danger - DISHES[lv].r - 8, 260);
+      for (let k = 0; k < Math.round(t.dropCooldown * 60); k++) {
+        w.step(1 / 60); w.events.length = 0;
+        over = w.bodies.some((b) => b.age > 1.2 && b.y - b.r < danger) ? over + 1 / 60 : Math.max(0, over - 2 / 60);
+        if (over > t.dangerSeconds) return d;
+      }
+    }
+    return 999;
+  });
+  check('meow-merge', 'centre-spam overflows the classic tray within 300 drops', runs.every((d) => d < 300), 'drops=' + runs.join(','));
+}
+{
   const t = tuningOf('fox-survivor');
   const s = new Sim(t, 7);
   for (let i = 0; i < 60 * 60; i++) {
@@ -56,6 +76,40 @@ const check = (group, name, ok, detail = '') => {
     s.step(1 / 60, Math.sin(i / 90), Math.cos(i / 130));
   }
   check('fox-survivor', '60 秒模拟：自动攻击有击杀', s.kills > 20, 'kills=' + s.kills);
+}
+{
+  const t = tuningOf('fox-survivor');
+  const run = (hz) => {
+    const s = new Sim(t, 11);
+    const frames = Math.round(90 * hz);
+    for (let i = 0; i < frames && s.hero.hp > 0; i++) {
+      while (s.pendingLevels > 0) { s.pendingLevels--; const c = s.choices(1)[0]; if (c) s.apply(c.id || c); }
+      const seg = Math.floor(i / hz * 2);
+      s.advance(1 / hz, Math.sin(seg * 1.7), Math.cos(seg * 2.3));
+    }
+    return `${s.kills}/${s.hero.lv}/${Math.round(s.hero.hp)}/${s.time.toFixed(3)}`;
+  };
+  const a = run(30), b = run(60), c = run(120);
+  check('fox-survivor', 'fixed step: identical results at 30/60/120 Hz', a === b && b === c, `${a} | ${b} | ${c}`);
+}
+{
+  const t = tuningOf('fox-survivor');
+  const s = new Sim(t, 5);
+  s.time = t.runSeconds;
+  s.hero.hp = s.hero.maxHp = 1e9;
+  s.advance(1 / 60, 0, 0);
+  const spawned = s.bossSpawned && !!s.boss;
+  for (let i = 0; i < 60 * 25; i++) s.advance(1 / 60, 1, 0);
+  const b = s.boss;
+  const d = b ? Math.hypot(b.x - s.hero.x, b.y - s.hero.y) : -1;
+  check('fox-survivor', 'boss survives kiting and stays within re-engage range', spawned && !!b && d < 1400 && !s.bossDead, `heroX=${s.hero.x.toFixed(0)} dist=${d.toFixed(0)}`);
+  b.hp = 1;
+  for (let i = 0; i < 60 * 30 && !s.bossDead; i++) {
+    while (s.pendingLevels > 0) { s.pendingLevels--; const c = s.choices(1)[0]; if (c) s.apply(c.id || c); }
+    const bb = s.boss; const dx = bb ? bb.x - s.hero.x : 0, dy = bb ? bb.y - s.hero.y : 0, dl = Math.hypot(dx, dy) || 1;
+    s.advance(1 / 60, dl > 260 ? dx / dl : 0, dl > 260 ? dy / dl : 0);
+  }
+  check('fox-survivor', 'boss can be re-engaged and killed after kiting', s.bossDead);
 }
 {
   const t = tuningOf('penguin-jump');
@@ -68,6 +122,24 @@ const check = (group, name, ok, detail = '') => {
     for (let i = 1; i < ys.length; i++) worst = Math.max(worst, ys[i - 1] - ys[i]);
   }
   check('penguin-jump', '6000 米内所有平台间距小于跳跃高度', worst < reach * 0.9, `maxGap=${worst.toFixed(0)} reach=${reach.toFixed(0)}`);
+}
+{
+  const t = tuningOf('penguin-jump');
+  const apex = (hz) => {
+    const w = new JumpWorld(t, 720, 1000, 3);
+    w.plats = [];
+    const y0 = w.p.y;
+    for (let i = 0; i < hz * 0.5; i++) w.advance(1 / hz, 0);
+    return y0 - w.p.y;
+  };
+  const a30 = apex(30), a60 = apex(60), a144 = apex(144);
+  check('penguin-jump', 'fixed step: rise after 0.5 s identical at 30/60/144 Hz', Math.abs(a30 - a60) < 1e-6 && Math.abs(a144 - a60) < 1e-6, `${a30.toFixed(1)} / ${a60.toFixed(1)} / ${a144.toFixed(1)}`);
+  // With edge wrapping the farthest horizontal target is half the width; one jump must cover it.
+  const w = new JumpWorld(t, 720, 1000, 3);
+  w.plats = [];
+  const x0 = w.p.x; let dx = 0, px = x0;
+  for (let i = 0; i < 60 * (2 * t.jumpVelocity / t.gravity); i++) { w.advance(1 / 60, 1); let d = w.p.x - px; if (d < -360) d += 720; dx += d; px = w.p.x; }
+  check('penguin-jump', 'one jump covers half the screen horizontally', dx >= 360, 'dx=' + dx.toFixed(0));
 }
 
 // —— 2. 小游戏 mock 运行 ——

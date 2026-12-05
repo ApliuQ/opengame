@@ -61,6 +61,7 @@ const title = {
     if (p) img(ctx, p, W / 2, H * 0.43 + Math.sin(app.time * 2) * 8, p.width * 380 / p.height, 380, Math.sin(app.time * 1.3) * 0.03);
     for (let i = 0; i < 5; i++) drawTile(ctx, app, i * 3, W / 2 + (i - 2) * 96, H * 0.6 + Math.sin(app.time * 3 + i) * 6, 0.95);
     text(ctx, `已通关 ${Math.max(0, (app.data.level || 1) - 1)} 关　每日挑战 ${app.data.dailyWins || 0} 次`, W / 2, H * 0.6 + 80, 28, '#24543a', { stroke: '#fff', strokeW: 7 });
+    { const y0 = Math.min(H * 0.68, H - 260); this.buttons[0].y = y0; this.buttons[1].y = this.buttons[2].y = y0 + 138; }
     app.drawButtons(ctx);
   },
 };
@@ -74,16 +75,12 @@ const play = {
     this.daily = !!params.daily;
     this.tiles = generate(this.level, this.daily ? Math.floor(Date.now() / 864e5) : undefined);
     this.total = this.tiles.length;
-    this.bx = (app.W - 8 * TW) / 2;
-    this.trayY = app.H - app.safeBottom - 250;
-    this.bufY = this.trayY - 112;
-    const maxY = Math.max(...this.tiles.map((t) => t.y + TH / 2));
-    const room = this.bufY - 70 - (app.safeTop + 116);
-    this.by = app.safeTop + 116 + Math.max(0, (room - maxY) / 2);
+    this.layout();
     this.tray = [];
     this.buffer = [];
     this.history = [];
     this.revived = false;
+    this.shareRevived = false;
     this.idle = 0;
     const n = Math.round(app.tuning.freeTools);
     this.tools = { out: n, undo: n, shuffle: n };
@@ -91,9 +88,22 @@ const play = {
     app.platform.recordStart();
     app.audio.playMusic(SONG);
   },
+  layout() {
+    const app = this.app;
+    this.bx = (app.W - 8 * TW) / 2;
+    this.trayY = app.H - app.safeBottom - 250;
+    this.bufY = this.trayY - 112;
+    const maxY = Math.max(...this.tiles.map((t) => t.y + TH / 2));
+    const room = this.bufY - 70 - (app.safeTop + 116);
+    this.by = app.safeTop + 116 + Math.max(0, (room - maxY) / 2);
+  },
+  onResize() { this.layout(); this.setState(this.state); },
   setState(s) {
     const app = this.app;
+    const prev = this.state;
     this.state = s;
+    if (s === 'pause') app.audio.stopMusic();
+    else if (prev === 'pause' && s === 'play') app.audio.playMusic(SONG);
     const H = app.H;
     const B = (o) => app.button(o);
     if (s === 'play') {
@@ -103,6 +113,7 @@ const play = {
         B({ x: 24, y: app.safeTop - 4, w: 84, h: 76, r: 24, label: 'Ⅱ', size: 34, color: '#5f8f6b', onTap: () => this.setState('pause') }),
         tool('out', 36, '#e07a5f'), tool('undo', 262, '#3d85c6'), tool('shuffle', 488, '#8e6ccf'),
       ];
+      this.buttons[2].enabled = this.history.length > 0 || this.tools.undo <= 0;
     } else if (s === 'pause') {
       this.buttons = [
         B({ x: 180, y: H * 0.42, w: 360, h: 100, label: '继续', size: 40, color: '#3aa76d', primary: true, onTap: () => this.setState('play') }),
@@ -112,7 +123,7 @@ const play = {
     } else if (s === 'revive') {
       this.buttons = [
         B({ x: 130, y: H * 0.52, w: 460, h: 110, label: '移出 3 张继续', size: 38, color: '#e07a5f', ad: true, primary: true, pulse: true, onTap: () => app.rewarded('revive').then((ok) => (ok ? this.revive() : this.lose())) }),
-        B({ x: 130, y: H * 0.52 + 140, w: 460, h: 84, label: '分享求助好友', size: 30, color: '#8e6ccf', onTap: () => app.platform.share({ title: `熊猫茶馆第 ${this.level} 关太难了，快来帮我！` }).then(() => this.revive()) }),
+        B({ x: 130, y: H * 0.52 + 140, w: 460, h: 84, label: '分享求助好友', size: 30, color: '#8e6ccf', visible: !this.shareRevived, onTap: () => app.platform.share({ title: `熊猫茶馆第 ${this.level} 关太难了，快来帮我！` }).then((ok) => { if (ok && this.state === 'revive' && !this.shareRevived) { this.shareRevived = true; this.revive(); } }) }),
         B({ x: 210, y: H * 0.52 + 250, w: 300, h: 80, label: '放弃', size: 30, color: '#9e9e9e', onTap: () => this.lose() }),
       ];
     } else if (s === 'win') {
@@ -138,6 +149,7 @@ const play = {
     app.audio.sfx.pop();
     if (matched >= 0) {
       this.history = [];
+      if (this.buttons[2]) this.buttons[2].enabled = this.tools.undo <= 0;
       const pts = same.map((e) => [e.x, e.y]).concat([[this.slotX(this.tray.length), this.trayY]]);
       for (const [x, y] of pts) app.particles.burst(x, y, { count: 14, colors: ['#ffd166', '#8ed081', '#ffffff'], shape: 'star', speed: 380 });
       app.floats.add(app.W / 2, this.trayY - 70, '消除！', '#ffd166', 40);
@@ -145,6 +157,7 @@ const play = {
       app.platform.vibrate(false);
     } else {
       this.history.push({ entry, from });
+      if (this.buttons[2]) this.buttons[2].enabled = true;
     }
     if (!this.remaining() && !this.buffer.length && !this.tray.length) this.win();
     else if (this.tray.length >= SLOTS) { app.audio.sfx.error(); app.shake(10 * app.tuning.shakeScale); this.setState(this.revived ? 'over' : 'revive'); if (this.revived) this.lose(); }
@@ -164,6 +177,7 @@ const play = {
     if (!this.tray.length || (!force && this.buffer.length + 3 > 9)) return false;
     this.buffer.push(...this.tray.splice(0, 3));
     this.history = [];
+    if (this.state === 'play' && this.buttons[2]) this.buttons[2].enabled = this.tools.undo <= 0;
     this.app.audio.sfx.whoosh();
     return true;
   },
@@ -184,7 +198,7 @@ const play = {
         app.audio.sfx.whoosh();
       }
     } else if (k === 'shuffle') { shuffleTypes(this.tiles); ok = true; app.audio.sfx.whoosh(); app.shake(6); }
-    if (!ok) { app.toast(k === 'undo' ? '没有可以撤回的步骤' : '现在用不了'); return; }
+    if (!ok) { app.toast(k === 'undo' ? '消除或移出后不能撤回' : '现在用不了'); return; }
     this.tools[k]--;
     this.setState('play');
   },
@@ -199,7 +213,8 @@ const play = {
     const app = this.app;
     app.phase = 'over';
     app.result = 'win';
-    if (this.daily) app.data.dailyWins = (app.data.dailyWins || 0) + 1;
+    const today = Math.floor(Date.now() / 864e5);
+    if (this.daily && app.data.dailyDay !== today) { app.data.dailyWins = (app.data.dailyWins || 0) + 1; app.data.dailyDay = today; }
     else app.data.level = Math.max(app.data.level || 1, this.level + 1);
     app.persist();
     app.audio.sfx.win();
@@ -229,13 +244,14 @@ const play = {
     }
     const lx = e.x - this.bx;
     const ly = e.y - this.by;
-    const hits = this.tiles.filter((t) => !t.gone && Math.abs(t.x - lx) < TW / 2 && Math.abs(t.y - ly) < TH / 2).sort((a, b) => b.layer - a.layer);
+    const hits = this.tiles.filter((t) => !t.gone && Math.abs(t.x - lx) < TW / 2 && Math.abs(t.y - t.layer * 3 - ly) < TH / 2).sort((a, b) => b.layer - a.layer);
     if (!hits.length) return;
     if (isBlocked(hits[0], this.tiles)) { this.app.audio.sfx.tick(); return; }
     this.pick(hits[0]);
   },
   bufX(i) { return this.app.W / 2 + (i - (this.buffer.length - 1) / 2) * (TW * 0.78); },
   update(dt, app) {
+    if (this.state === 'pause') return;
     const k = 1 - Math.exp(-app.tuning.flySpeed * dt);
     this.tray.forEach((e, i) => { e.x = lerp(e.x, this.slotX(i), k); e.y = lerp(e.y, this.trayY, k); });
     this.buffer.forEach((e, i) => { e.x = lerp(e.x, this.bufX(i), k); e.y = lerp(e.y, this.bufY, k); });
@@ -324,9 +340,14 @@ const game = createGame({
       };
     },
     action(a, app) {
-      if (a.type === 'start') { app.go('play', { level: a.level || app.data.level || 1 }); return { ok: true }; }
+      if (a.type === 'start') { app.go('play', { level: a.level || app.data.level || 1, daily: !!a.daily }); return { ok: true }; }
       if (app.sceneName !== 'play') return { ok: false, error: 'not playing' };
       const p = play;
+      if (a.type === 'raisedTile') {
+        const t = p.tiles.filter((x) => !x.gone && x.layer > 0 && !isBlocked(x, p.tiles)).sort((x, y) => y.layer - x.layer)[0];
+        return t ? { ok: true, id: t.id, layer: t.layer, x: p.bx + t.x, y: p.by + t.y - t.layer * 3 - TH / 2 + 6 } : { ok: false };
+      }
+      if (a.type === 'tileGone') return { ok: true, gone: !!(p.tiles.find((t) => t.id === a.id) || {}).gone };
       if (a.type === 'pickHint') return { ok: p.pick(hint(p.tiles, p.tray)) };
       if (a.type === 'pick') return { ok: p.pick(p.tiles.find((t) => t.id === a.id && !isBlocked(t, p.tiles))) };
       if (a.type === 'solve') { let n = 0; while (p.state === 'play' && p.remaining() && n < (a.steps || 999)) { p.pick(hint(p.tiles, p.tray)); n++; } return { ok: true, steps: n }; }

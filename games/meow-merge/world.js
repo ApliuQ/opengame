@@ -1,8 +1,8 @@
 // 喵厨合成的物理世界：纯逻辑、无渲染，可在 Node 中做确定性测试。
 export const DISHES = [
-  { name: '汤圆', r: 24, color: '#fff4e0' },
-  { name: '饺子', r: 32, color: '#ffe3a3' },
-  { name: '烧卖', r: 42, color: '#ffd23f' },
+  { name: '汤圆', r: 32, color: '#fff4e0' },
+  { name: '饺子', r: 38, color: '#ffe3a3' },
+  { name: '烧卖', r: 46, color: '#ffd23f' },
   { name: '虾饺', r: 52, color: '#ffc2c2' },
   { name: '小笼包', r: 62, color: '#f5deb3' },
   { name: '叉烧包', r: 74, color: '#ff8a65' },
@@ -12,6 +12,8 @@ export const DISHES = [
   { name: '北京烤鸭', r: 126, color: '#d84315' },
   { name: '满汉全席', r: 146, color: '#ffd700' },
 ];
+// Container depth (danger line to floor) per difficulty; shallower trays overflow sooner.
+export const TRAY_DEPTH = { chill: 960, classic: 800, hard: 720 };
 export const MAX_LEVEL = DISHES.length - 1;
 export const mergeScore = (level) => ((level + 1) * (level + 2)) / 2 * 10;
 
@@ -122,4 +124,9 @@ export class World {
     for (const b of this.bodies) e += b.vx * b.vx + b.vy * b.vy;
     return e / Math.max(1, this.bodies.length);
   }
+}
+
+export function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }

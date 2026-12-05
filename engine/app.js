@@ -43,6 +43,8 @@ export function createGame(def) {
   platform.on('mockAd', ({ placement, resolve }) => { app.mockAd = { t: 0, dur: 2.2, placement, resolve }; });
   platform.on('hide', () => { app.hidden = true; if (app.scene && app.scene.onHide) app.scene.onHide(app); });
   platform.on('show', () => { app.hidden = false; });
+  platform.on('blur', () => { if (app.scene && app.scene.onHide) app.scene.onHide(app); });
+  platform.on('resize', () => { if (app.scene && app.scene.onResize) app.scene.onResize(app); });
 
   platform.on('pointer', (e) => {
     if (e.type === 'down') audio.unlock();
@@ -163,7 +165,7 @@ export function createGame(def) {
     const target = isWeb ? window : typeof GameGlobal !== 'undefined' && GameGlobal.__OG_MOCK__ ? GameGlobal : null;
     if (!target) return;
     const hook = def.hook || {};
-    target.__omGame = {
+    const omHook = {
       getState() {
         const s = (hook.state && hook.state(app)) || {};
         return Object.assign({
@@ -193,11 +195,14 @@ export function createGame(def) {
         for (const r of results) r.passed = r.ok;
         return { ok: results.every((r) => r.ok), passed: results.every((r) => r.ok), checks: results };
       },
+      ui: () => ({ H: app.H, scene: app.sceneName, toasts: app.toasts.map((t) => t.msg), music: app.audio.musicPlaying ? app.audio.musicPlaying() : null, buttons: ((app.scene && app.scene.buttons) || []).filter((b) => b.visible).map((b) => ({ label: b.label, x: b.x, y: b.y, w: b.w, h: b.h, enabled: b.enabled })) }),
       tuning: {
         get: () => Object.assign({}, app.tuning),
         set: (id, value) => { if (id in app.tuning) { app.tuning[id] = value; if (def.onTune) def.onTune(app, id, value); return true; } return false; },
       },
     };
+    // Expose the automation hook read-only so page scripts cannot replace or patch it.
+    try { Object.defineProperty(target, '__omGame', { value: Object.freeze(omHook), writable: false, configurable: true, enumerable: false }); } catch (e) { target.__omGame = omHook; }
     if (!isWeb || platform.playable) return;
     try {
       fetch('./tuning.json').then((r) => (r.ok ? r.json() : null)).then((j) => {
@@ -226,6 +231,7 @@ export function createGame(def) {
     platform.raf(frame);
     if (!entries.length) total = loaded = 1;
     const loads = entries.map(([k, src]) => platform.loadImage(src).then((im) => { app.images[k] = im; loaded++; }));
+    if (def.font !== false) loads.push(platform.loadFont(def.font || 'assets/font.woff2'));
     Promise.all(loads).then(() => {
       loaded = total;
       app.phase = 'menu';

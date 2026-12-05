@@ -18,6 +18,8 @@ export const UPGRADES = [
   { id: 'magnet', name: '吸星', desc: '拾取范围 +45%', max: 4 },
 ];
 
+export const FIXED_DT = 1 / 60;
+
 export class Sim {
   constructor(t, seed = 1) {
     this.t = t;
@@ -94,6 +96,19 @@ export class Sim {
     }
     return best;
   }
+  // Fixed 60 Hz stepping so results do not depend on the display refresh rate. Stops early (keeping the
+  // remainder) when the hero dies or a level-up choice is pending, so the caller can react before continuing.
+  advance(dt, mx, my) {
+    this.acc = Math.min(0.25, (this.acc || 0) + dt);
+    let n = 0;
+    while (this.acc >= FIXED_DT - 1e-9 && n < 15) {
+      this.acc -= FIXED_DT; n++;
+      this.step(FIXED_DT, mx, my);
+      if (this.hero.hp <= 0 || this.pendingLevels > 0 || this.bossDead) break;
+    }
+    return n;
+  }
+  get boss() { return this.enemies.find((e) => e.kind === 'boss' && !e.dead) || null; }
   step(dt, mx, my) {
     const h = this.hero;
     const t = this.t;
@@ -231,7 +246,13 @@ export class Sim {
         if (h.hp <= 0) { h.hp = 0; this.events.push({ type: 'dead' }); }
       }
     }
-    this.enemies = this.enemies.filter((e) => !e.dead && Math.abs(e.x - h.x) < 1800 && Math.abs(e.y - h.y) < 1800);
+    // The boss is never culled: if the hero outruns it, it re-enters from the spawn ring at full speed.
+    for (const e of this.enemies) if (e.kind === 'boss' && !e.dead && Math.hypot(e.x - h.x, e.y - h.y) > 1300) {
+      const a = Math.atan2(e.y - h.y, e.x - h.x);
+      e.x = h.x + Math.cos(a) * 780; e.y = h.y + Math.sin(a) * 780;
+      this.events.push({ type: 'bossReturn' });
+    }
+    this.enemies = this.enemies.filter((e) => !e.dead && (e.kind === 'boss' || (Math.abs(e.x - h.x) < 1800 && Math.abs(e.y - h.y) < 1800)));
     // 经验宝石与宝箱
     for (let i = this.gems.length - 1; i >= 0; i--) {
       const g = this.gems[i];

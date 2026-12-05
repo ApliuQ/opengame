@@ -192,6 +192,7 @@ export function createAudio(platform) {
     play(name, arg) { if (sfx[name]) sfx[name](arg); },
     playMusic,
     stopMusic,
+    musicPlaying: () => !!(song || pendingSong),
     isMuted: () => muted,
     setMuted(m) {
       muted = !!m;

@@ -7,6 +7,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node scripts/test.mjs",
+    "ui:mini": "node scripts/ui-mini.mjs",
     "serve": "node scripts/serve.mjs",
     "check": "npm run build && npm run test"
   },

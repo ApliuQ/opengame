@@ -41,9 +41,9 @@ export function createPlatform(options = {}) {
     safeTop: 24,
     safeBottom: 16,
     capsuleLeft: DESIGN_W,
-    listeners: { pointer: [], key: [], hide: [], show: [], resize: [] },
-    on(type, fn) { this.listeners[type].push(fn); },
-    emit(type, e) { for (const fn of this.listeners[type]) fn(e); },
+    listeners: { pointer: [], key: [], hide: [], show: [], resize: [], blur: [] },
+    on(type, fn) { (this.listeners[type] || (this.listeners[type] = [])).push(fn); },
+    emit(type, e) { for (const fn of this.listeners[type] || []) fn(e); },
   };
 
   if (mini) {
@@ -119,6 +119,8 @@ export function createPlatform(options = {}) {
     });
     window.addEventListener('keyup', (e) => p.emit('key', { type: 'up', key: e.key, code: e.code }));
     document.addEventListener('visibilitychange', () => p.emit(document.hidden ? 'hide' : 'show'));
+    // Key-up events are lost while the window is unfocused, so scenes must drop held input on blur.
+    window.addEventListener('blur', () => p.emit('blur'));
   }
 
   p.raf = (fn) => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(fn) : (p.canvas.requestAnimationFrame ? p.canvas.requestAnimationFrame(fn) : setTimeout(() => fn(Date.now()), 16)));
@@ -183,8 +185,23 @@ export function createPlatform(options = {}) {
     if (typeof navigator !== 'undefined' && navigator.share) {
       return navigator.share({ title, text: title, url: location.href }).then(() => true, () => false);
     }
+    const msg = title + (typeof location !== 'undefined' ? ' ' + location.href : '');
+    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(msg).then(() => { p.toast('战绩已复制到剪贴板，去粘贴分享吧'); return true; }, () => { p.toast('当前浏览器不支持分享'); return false; });
+    }
+    p.toast('当前浏览器不支持分享');
     return Promise.resolve(false);
   };
+  // Bundled CJK fallback font for systems without Chinese fonts; resolves even on failure so loading never blocks.
+  p.loadFont = (src) => new Promise((resolve) => {
+    const done = () => resolve();
+    setTimeout(done, 2500);
+    try {
+      if (mini && mini.loadFont) { mini.loadFont(src); return done(); }
+      if (typeof FontFace === 'undefined' || typeof document === 'undefined') return done();
+      new FontFace('OGSans', `url(${(window.__OG_ASSET_MAP__ && window.__OG_ASSET_MAP__[src]) || src})`).load().then((f) => { document.fonts.add(f); done(); }, done);
+    } catch (e) { done(); }
+  });
 
   // —— 广告：激励视频 / 插屏。广告位 ID 为空时走开发模式模拟，保证流程可测。——
   const adCache = {};
