@@ -1,0 +1,13 @@
+{
+  "id": "heaven-havoc",
+  "title": "大闹天宫",
+  "subtitle": "万兵围战",
+  "en": "Havoc in Heaven: Monkey vs. the Heavenly Host",
+  "genre": "3D horde-survival action",
+  "engine": "Three.js WebGL2",
+  "platforms": ["web", "windows-desktop", "steam"],
+  "controls": ["keyboard-mouse", "gamepad"],
+  "description": "孙悟空独闯凌霄宝殿：天兵、神箭手、哮天犬和巨灵神成百上千地围上来。金箍棒自动横扫，升级时三选一，可选身外身法、火眼金睛、三昧真火、定身法等神通。撑过五分钟后，二郎显圣真君亲自出战。",
+  "controlsText": "WASD/方向键 移动 · 空格/Shift 筋斗云冲刺 · 1/2/3 或方向键+回车 选神通 · Esc 暂停 · 支持手柄",
+  "themeColor": "#c8322a"
+}

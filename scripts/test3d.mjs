@@ -100,5 +100,30 @@ for (const skill of [1, 0.6, 0.3]) {
 }
 const avgT = res.filter((r) => r.skill === 1).reduce((a, r) => a + r.t, 0) / 3;
 check('expert run length 4-20 min', avgT > 240 && avgT < 1200, `avg=${Math.round(avgT)}s`);
+// ---- Heaven Havoc (horde survival) ----
+{
+  const { Sim: HSim, EMPTY: HE, CFG: HC, SKILLS: HS } = await import('../games3d/heaven-havoc/src/sim/sim.js');
+  const { botInput, botPick } = await import('../games3d/heaven-havoc/src/sim/bot.js');
+  const run = (sim, secs, inp) => { for (let i = 0; i < secs * 60 && (sim.phase === 'play' || sim.phase === 'levelup'); i++) { if (sim.phase === 'levelup') sim.choose(inp ? botPick(sim) : 0); sim.step(1 / 60, inp ? botInput(sim) : HE); } return sim; };
+  const a = run(new HSim({ seed: 4 }), 60, true), b = run(new HSim({ seed: 4 }), 60, true);
+  check('havoc deterministic for equal seeds', JSON.stringify(a.summary()) === JSON.stringify(b.summary()), `kills=${a.kills}`);
+  const idle = run(new HSim({ seed: 2 }), 300, false);
+  check('havoc idle player is overrun', idle.phase === 'dead', `t=${Math.round(idle.time)}`);
+  const t0 = Date.now(), w = run(new HSim({ seed: 1 }), 480, true);
+  check('havoc bot defeats Erlang Shen on normal', w.phase === 'victory' && w.boss && w.boss.dead && w.boss.ph2, `t=${Math.round(w.time)} lv=${w.p.level} kills=${w.kills}`);
+  check('havoc boss arrives at 5:00', w.time > HC.bossAt, `t=${Math.round(w.time)}`);
+  check('havoc sim fast enough (>10x realtime)', (Date.now() - t0) / 1000 < w.time / 10, `${Date.now() - t0}ms for ${Math.round(w.time)}s`);
+  check('havoc weapon slots capped', Object.keys(w.skills).filter((k) => HS[k].weapon).length <= HC.maxWeapons, JSON.stringify(w.skills));
+  const l = new HSim({ seed: 3 }); l.gainXp(l.p.need); l.step(1 / 60, HE);
+  check('havoc level-up offers 3 distinct choices', l.phase === 'levelup' && l.choices.length === 3 && new Set(l.choices.map((c) => c.id)).size === 3, l.choices && l.choices.map((c) => c.id).join(','));
+  const vi = l.choices.findIndex((c) => c.id === 'vital'), hp0 = l.p.maxHp, lv0 = Object.values(l.skills).reduce((x, y) => x + y, 0);
+  l.choose(Math.max(0, vi));
+  check('havoc choose applies skill and resumes', l.phase === 'play' && Object.values(l.skills).reduce((x, y) => x + y, 0) === lv0 + 1 && (vi < 0 || l.p.maxHp === hp0 + 20));
+  const d = new HSim({ seed: 5 }); d.spawnEnemy('soldier', d.p.x + 0.3, d.p.z); d.cds.staff = 99; const h0 = d.p.hp;
+  d.step(1 / 60, { mx: 1, mz: 0, dash: true }); for (let i = 0; i < 6; i++) d.step(1 / 60, HE);
+  check('havoc dash grants invulnerability', d.p.hp === h0 && d.p.dashCd > 0, `hp=${d.p.hp}`);
+  const k = new HSim({ seed: 6 }), e = k.spawnEnemy('soldier', k.p.x, k.p.z - 2); e.hp = 1; k.cds.staff = 0; k.step(1 / 60, HE); k.step(1 / 60, HE);
+  check('havoc staff kills and drops a gem', e.dead && k.kills === 1 && k.gems.length >= 1, `gems=${k.gems.length}`);
+}
 console.log(`\n3D tests: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
