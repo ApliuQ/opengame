@@ -1,0 +1,13 @@
+{
+  "id": "star-bastion",
+  "title": "星环堡垒",
+  "subtitle": "无尽防线",
+  "en": "Star Bastion: Endless Line",
+  "genre": "3D tower defense roguelite",
+  "engine": "Three.js WebGL2",
+  "platforms": ["web", "windows-desktop", "steam"],
+  "controls": ["keyboard-mouse"],
+  "description": "在异星月面守住能源核心。虚空裂隙每波都会延长并分叉出新的进攻路线，你要在 19×19 网格上布置脉冲炮、低温塔、等离子迫击、轨道炮、特斯拉线圈和防空导弹，每清一波三选一抽取强化卡，撑过 25 波并击溃泰坦、母巢舰和虚空利维坦。",
+  "controlsText": "鼠标左键 建造/选中 · 1-6 选塔 · U 升级 · X 出售 · T 索敌模式 · Q 轨道打击 · 空格 开始下一波 · F 倍速 · WASD/右键拖动/滚轮 调整视角 · Esc 暂停",
+  "themeColor": "#2ad0ff"
+}
