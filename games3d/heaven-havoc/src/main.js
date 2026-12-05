@@ -49,6 +49,9 @@ const add = (c) => new THREE.MeshBasicMaterial({ color: c, transparent: true, de
 const fireRing = new THREE.Mesh(new THREE.RingGeometry(0.2, 1, 48).rotateX(-Math.PI / 2), add(0xff6a1a)); fireRing.material.opacity = 0.35; scene.add(fireRing);
 const clones = Array.from({ length: 4 }, () => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 2.2, 8), new THREE.MeshStandardMaterial({ color: 0xffc040, emissive: 0xff9a20, emissiveIntensity: 2.2, metalness: 0.8 })); m.rotation.z = Math.PI / 2; scene.add(m); return m; });
 const beamGeo = new THREE.BoxGeometry(1, 1, 1).translate(0, 0, 0.5);
+const tele = new THREE.Mesh(new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff2a1a, transparent: true, opacity: 0, depthWrite: false })); tele.visible = false; scene.add(tele);
+const alert = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#ff3020'; g.beginPath(); g.arc(64, 64, 56, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.font = 'bold 96px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('!', 64, 70);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true })); s.scale.setScalar(1.6); s.visible = false; s.renderOrder = 10; scene.add(s); return s; })();
 const beams = Array.from({ length: 10 }, () => { const m = new THREE.Mesh(beamGeo, add(0xffd060)); m.visible = false; m.userData = { t: 0, life: 0.2, w: 0.3 }; scene.add(m); return m; });
 function beam(x, z, dx, dz, len, color, life = 0.22, w = 0.35, y = 1.1) {
   const m = beams.find((b) => !b.visible) || beams[0]; m.visible = true; m.material.color.setHex(color); m.material.opacity = 1;
@@ -170,6 +173,12 @@ function syncRender(sim, dt, time) {
   const cl = sim.lv('clone'), n = cl ? Math.min(4, cl) : 0, w = cl >= 3 ? 4.2 : 3.2;
   clones.forEach((m, i) => { m.visible = i < n; if (i < n) { const a = sim.time * w + (i * TAU) / n; m.position.set(p.x + Math.sin(a) * 3, 1.1, p.z + Math.cos(a) * 3); m.rotation.set(0, a, Math.PI / 2); } });
   const b = sim.boss; boss.root.visible = !!(b && !b.dead);
+  const wind = b && !b.dead && b.act && b.act.t < b.act.wind ? b.act : null;
+  alert.visible = !!wind; tele.visible = !!(wind && wind.kind === 'sweep');
+  if (wind) {
+    const k = wind.t / wind.wind; alert.position.set(b.x, (b.ph2 ? 2 : 1.6) * 2.3 + 0.6 + Math.sin(time * 20) * 0.1, b.z);
+    if (tele.visible) { tele.position.set(b.x, 0.08, b.z); tele.scale.setScalar(5 * (0.3 + 0.7 * k)); tele.material.opacity = 0.18 + 0.27 * k; }
+  }
   if (b && !b.dead) {
     boss.root.position.set(b.x, 0, b.z); boss.root.rotation.y = b.face; G.bossT += dt;
     const a = b.act, bp = a && a.kind === 'charge' && a.t > a.wind ? playerPose({ state: 'dodge', t: 0.1 }, time, { time: 0.5 })

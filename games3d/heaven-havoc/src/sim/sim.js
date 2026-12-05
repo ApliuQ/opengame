@@ -362,6 +362,6 @@ export class Sim {
     const p = this.p, b = this.boss;
     return { phase: this.phase, time: +this.time.toFixed(2), level: p.level, xp: p.xp, need: p.need, hp: Math.round(p.hp), maxHp: p.maxHp, x: +p.x.toFixed(2), z: +p.z.toFixed(2),
       kills: this.kills, enemies: this.enemies.length, gems: this.gems.length, skills: Object.assign({}, this.skills), choices: this.choices ? this.choices.map((c) => c.id) : null,
-      boss: b ? { hp: Math.max(0, Math.round(b.hp)), maxHp: Math.round(b.maxHp), ph2: b.ph2, dead: b.dead } : null, difficulty: this.difficulty };
+      boss: b ? { hp: Math.max(0, Math.round(b.hp)), maxHp: Math.round(b.maxHp), ph2: b.ph2, dead: b.dead, act: b.act && b.act.t < b.act.wind ? b.act.kind : null } : null, difficulty: this.difficulty };
   }
 }
