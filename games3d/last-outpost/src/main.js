@@ -37,7 +37,7 @@ function applySettings() { audio.vol.master = settings.master; audio.vol.music =
 applySettings();
 // ---- input ----
 const keys = new Set(), edge = new Set(), btn = { l: false, r: false }; let wheel = 0;
-const lockHint = document.createElement('div'); lockHint.className = 'lockhint'; lockHint.textContent = '点击画面锁定鼠标视角'; lockHint.style.display = 'none'; ui.el.hud.appendChild(lockHint);
+const lockHint = document.createElement('div'); lockHint.className = 'lockhint'; lockHint.textContent = '已暂停 · 点击画面锁定鼠标开始坚守'; lockHint.style.display = 'none'; ui.el.hud.appendChild(lockHint);
 addEventListener('keydown', (e) => {
   audio.unlock(); if (['Tab', 'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); if (!e.repeat) edge.add(e.code); keys.add(e.code);
   if (e.code === 'Escape' && G.mode === 'play' && !G.sim?.over) { pauseMenu(); e.preventDefault(); }
@@ -138,12 +138,14 @@ function frame(now) {
   const sim = G.sim;
   if (G.mode === 'play' && sim) {
     const inp = G.auto ? G.bot.input(sim, dt) : humanInput(); if (G.auto) { G.yaw = inp.yaw; G.pitch = inp.pitch; }
-    sim.step(dt, inp); consume();
+    // Hold the siege until the mouse is captured so a start or resume never runs unattended.
+    G.hold = !G.auto && !G.locked && !G.lockFailed && !!canvas.requestPointerLock && !sim.over;
+    if (!G.hold) sim.step(dt, inp); consume();
     if (sim.over && (G.deadT += dt) > 2.2 && !G.overShown) { G.overShown = true; overMenu(); }
   } else if (G.mode === 'over' && sim) { sim.step(dt, NEUTRAL); sim.events.length = 0; ui.menu.nav(menuInput); }
   else ui.menu.nav(menuInput);
   edge.clear();
-  lockHint.style.display = G.mode === 'play' && !G.auto && !G.locked && !G.wasLocked && !sim?.over ? 'block' : 'none';
+  lockHint.style.display = G.mode === 'play' && G.hold ? 'block' : 'none';
   if (sim) {
     const P = sim.p, { W } = sim.weapon(); G.shake *= Math.exp(-dt * 8);
     const bob = Math.sin(G.time * (P.sprinting ? 13 : 9)) * Math.min(1, Math.hypot(P.vx, P.vz) / 4) * 0.035, dying = sim.over ? Math.min(1, G.deadT / 1.2) : 0;
@@ -173,6 +175,7 @@ window.__omGame = {
     if (a.type === 'look' && G.sim) { G.yaw = a.yaw; G.pitch = a.pitch; return true; }
     if (a.type === 'teleport' && G.sim) { G.sim.p.x = a.x; G.sim.p.z = a.z; return true; }
     if (a.type === 'points' && G.sim) { G.sim.points = a.n; return true; }
+    if (a.type === 'nolock') { G.lockFailed = true; return true; }
     if (a.type === 'skipBreak' && G.sim) { G.sim.breakT = 0.01; return true; }
     if (a.type === 'damageWindow' && G.sim) { G.sim.windows[a.i ?? 0].planks = a.planks ?? 1; return true; }
     if (a.type === 'hurt' && G.sim) { G.sim.hurt(a.n ?? 1000, 'test'); return true; }

@@ -207,7 +207,13 @@ npm run desktop:pack:all   # 打包 8 款 3D 游戏的 Windows 桌面版到 desk
 - **操作**：点击画面锁定鼠标；WASD 移动，鼠标视角，左键射击，右键瞄准，R 换弹，F 修窗 / 购买，V 近战，G 手雷，Q 或滚轮切枪，Shift 冲刺，Esc 暂停。设置里可调鼠标灵敏度、视野、画质和音量。
 - **实测**：确定性测试 23 项通过（窗口和木板、导航可达、波次和血量成长、爆头与身体伤害、换弹、修窗得分、买枪和补弹、增益、开门后导航、神秘箱、手雷群杀、核爆 / 木匠 / 双倍积分、同种子回放一致、AI 在简单 / 普通 / 困难都能撑过多波）；浏览器真实键鼠 UI 测试 26 项通过（菜单、鼠标视角、移动冲刺、射击、瞄准、换弹、买枪、切枪、修窗、手雷、近战、暂停、死亡重开、AI 守城），T4 硬件加速 60 FPS，无控制台报错。
 
-SHOTS
+| 标题 | 爆头射击 | 守城交火 |
+| --- | --- | --- |
+| ![](docs/screenshots/last-outpost-1.jpg) | ![](docs/screenshots/last-outpost-2.jpg) | ![](docs/screenshots/last-outpost-3.jpg) |
+
+| 木板封窗 | 神秘补给箱 |
+| --- | --- |
+| ![](docs/screenshots/last-outpost-4.jpg) | ![](docs/screenshots/last-outpost-5.jpg) |
 
 详细说明：[docs/末日据点-夜幕围城.md](docs/末日据点-夜幕围城.md)
 

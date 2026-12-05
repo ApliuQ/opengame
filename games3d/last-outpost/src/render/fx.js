@@ -22,7 +22,8 @@ export class FX {
     this.hand = new THREE.Group(); camera.add(this.hand);
     this.flash = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffd070, toneMapped: false, transparent: true })); this.flash.visible = false; this.hand.add(this.flash);
     this.flashL = new THREE.PointLight(0xffb050, 0, 9, 2); this.hand.add(this.flashL);
-    this.torch = new THREE.SpotLight(0xfff0d8, 12, 28, 0.45, 0.65, 2); this.torch.position.set(0.1, 0, -0.9); this.torch.target.position.set(0, -0.3, -6);
+    // Offset low-right so the hotspot never sits under the crosshair at close range.
+    this.torch = new THREE.SpotLight(0xfff0d8, 8, 28, 0.5, 0.8, 2); this.torch.position.set(0.28, -0.18, -0.5); this.torch.target.position.set(0.5, -1.1, -6);
     this.fill = new THREE.PointLight(0xc8d4ff, 0.6, 1.2, 2); this.fill.position.set(0.1, 0.2, -0.1); camera.add(this.fill); camera.add(this.torch, this.torch.target);
     // Tracers and sparks share one line segment pool and one points pool.
     this.trMax = 64; const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.trMax * 6), 3)); this.tr = new THREE.LineSegments(tg, new THREE.LineBasicMaterial({ color: 0xffe0a0, transparent: true, opacity: 0.8, toneMapped: false })); this.tr.frustumCulled = false; scene.add(this.tr); this.trs = [];
