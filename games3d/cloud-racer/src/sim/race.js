@@ -52,6 +52,7 @@ export class Race {
     RIVALS.forEach((r, i) => this.racers.push(mk(i + 1, r.name, r.color, false, grid[order[i]], r.power * this.diff, r.skill)));
     this.player = this.racers[0];
     this.stats = { rings: 0, peaches: 0, hits: 0, boosts: 0, walls: 0 };
+    this.rank();
   }
   emit(type, o = {}) { this.events.push(Object.assign({ type }, o)); }
   step(dt, input = EMPTY, driver = null) {

@@ -7,12 +7,12 @@ export function makeRacer(color, isPlayer) {
   const cloudMat = std(0xffffff, { emissive: isPlayer ? 0xffe6a0 : 0xdde8ff, emissiveIntensity: 0.35, roughness: 1 });
   const puff = new THREE.IcosahedronGeometry(1, 1), cloud = new THREE.Group();
   [[0, 0, 0, 1.3], [0.9, 0.1, 0.5, 0.9], [-0.9, 0.1, 0.4, 0.95], [0.3, -0.1, 1.4, 0.8], [-0.4, 0, 1.9, 0.6], [0.1, 0.1, -1.1, 0.9]].forEach(([x, y, z, s]) => {
-    const m = new THREE.Mesh(puff, cloudMat); m.position.set(x, y, z); m.scale.set(s, s * 0.55, s); m.castShadow = true; cloud.add(m);
+    const m = new THREE.Mesh(puff, cloudMat); m.position.set(x, y, z); m.scale.set(s, s * 0.55, s); m.castShadow = isPlayer; cloud.add(m);
   });
   body.add(cloud);
   const skin = std(isPlayer ? 0xc88a50 : 0xf0c8a0), cloth = std(color), dark = std(0x2a2020), gold = std(0xffc840, { metalness: 0.7, roughness: 0.3, emissive: 0x402000 });
   const rider = new THREE.Group(); rider.position.y = 0.7; body.add(rider);
-  const add = (geo, mat, x, y, z, p = rider) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; p.add(m); return m; };
+  const add = (geo, mat, x, y, z, p = rider) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = isPlayer; p.add(m); return m; };
   add(new THREE.CylinderGeometry(0.16, 0.18, 0.8, 6), dark, -0.2, 0.4, 0); add(new THREE.CylinderGeometry(0.16, 0.18, 0.8, 6), dark, 0.2, 0.4, 0);
   add(new THREE.BoxGeometry(0.75, 0.85, 0.45), cloth, 0, 1.2, 0);
   add(new THREE.SphereGeometry(0.34, 10, 8), skin, 0, 1.9, 0);

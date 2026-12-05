@@ -84,6 +84,8 @@ for (const skill of [1, 0.6, 0.3]) {
     const { r, nan } = run(11, diff);
     check(`racer bot finishes 3 laps (${diff})`, r.phase === 'results' && r.player.finished && !nan && r.player.finishT > 90 && r.player.finishT < 260, `t=${r.player.finishT.toFixed(1)} rank=${r.player.rank} rings=${r.stats.rings} hits=${r.stats.hits}`);
   }
+  const fresh = new Race({ seed: 2, track });
+  check('racer ranks valid during countdown', fresh.phase === 'countdown' && fresh.racers.every((x) => x.rank >= 1 && x.rank <= 6), fresh.racers.map((x) => x.rank).join(','));
   const idle = run(12, 'normal', () => EMPTY).r;
   check('racer idle player loses to rivals', idle.player.rank > 1, `rank=${idle.player.rank}`);
   const r = new Race({ seed: 4, track }); r.phase = 'race';

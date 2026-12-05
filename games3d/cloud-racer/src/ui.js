@@ -32,12 +32,16 @@ export class RaceUI {
     const e = this.el, p = race.player;
     if ((this.centerT -= dt) <= 0) e.center.style.opacity = 0;
     if ((this.toastT -= dt) <= 0) e.toast.style.opacity = 0;
+    // DOM and minimap writes are throttled to ~12 Hz; per-frame innerHTML churn costs more than the 3D frame.
+    this.hudT = (this.hudT || 0) - dt;
+    e.boostI.style.width = p.boost + '%'; e.lines.style.opacity = p.boosting ? 1 : p.draft > 0.4 ? 0.45 : 0;
+    if (this.hudT > 0) return;
+    this.hudT = 0.08;
     e.pos.innerHTML = `${p.rank}<small>/ ${race.racers.length}</small>`;
     e.lap.textContent = `第 ${Math.min(race.laps, p.lap + 1)} / ${race.laps} 圈`;
     e.time.innerHTML = `${fmt(p.finished ? p.finishT : race.time)}<div>${p.best ? '最快单圈 ' + fmt(p.best) : '&nbsp;'}</div>`;
     e.speed.textContent = Math.round(p.v * 3.6);
-    e.boostI.style.width = p.boost + '%'; e.boost.classList.toggle('full', p.boost > 99);
-    e.lines.style.opacity = p.boosting ? 1 : p.draft > 0.4 ? 0.45 : 0;
+    e.boost.classList.toggle('full', p.boost > 99);
     const sorted = [...race.racers].sort((a, b) => a.rank - b.rank);
     e.board.innerHTML = sorted.map((r) => `<div class="${r.isPlayer ? 'me' : ''}">${r.rank}. ${r.name}</div>`).join('');
     const g = e.map.getContext('2d'); g.clearRect(0, 0, 340, 340); g.drawImage(this.mapBase, 0, 0);

@@ -33,7 +33,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure
 renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.info.autoReset = false;
 
 const STEP = 1 / 60, track = buildTrack();
-const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, 0.3, 5000);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, 0.3, 2400);
 const proto = new Race({ seed: 1, track });
 const world = buildWorld(scene, track, proto, settings.quality);
 const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera));
