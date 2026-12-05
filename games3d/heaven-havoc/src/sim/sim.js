@@ -3,10 +3,10 @@ export function mulberry(a) {
   return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 export const EMPTY = { mx: 0, mz: 0, dash: false };
-export const CFG = { arenaR: 56, bossAt: 300, speed: 7.2, maxHp: 100, pickR: 3.2, iframe: 0.45, cap: 420, gemCap: 400, dashCd: 2.6, dashTime: 0.22, dashSpeed: 30, maxWeapons: 4 };
+export const CFG = { arenaR: 56, bossAt: 300, speed: 7.2, maxHp: 100, pickR: 3.2, iframe: 0.6, cap: 420, gemCap: 400, dashCd: 2.6, dashTime: 0.22, dashSpeed: 30, maxWeapons: 4 };
 export const DIFF = { easy: { hp: 0.75, dmg: 0.6, rate: 0.8 }, normal: { hp: 1, dmg: 1, rate: 1 }, hard: { hp: 1.2, dmg: 1.25, rate: 1.1 } };
 export const KINDS = {
-  soldier: { name: '天兵', hp: 14, speed: 3.3, dmg: 8, r: 0.55, xp: 1 },
+  soldier: { name: '天兵', hp: 14, speed: 3.3, dmg: 6, r: 0.55, xp: 1 },
   archer: { name: '神箭手', hp: 10, speed: 2.7, dmg: 7, r: 0.55, xp: 2, range: 15, cd: 2.8 },
   hound: { name: '哮天犬', hp: 8, speed: 6.4, dmg: 6, r: 0.5, xp: 1 },
   giant: { name: '巨灵神', hp: 220, speed: 2.1, dmg: 20, r: 1.5, xp: 20, elite: true },
@@ -37,7 +37,7 @@ export class Sim {
     this.time = 0; this.phase = 'play'; this.events = []; this.nextId = 1; this.grid = new Map();
     this.p = { x: 0, z: 6, face: Math.PI, hp: CFG.maxHp, maxHp: CFG.maxHp, iframe: 0, dashT: 0, dashCd: 0, dx: 0, dz: -1, level: 1, xp: 0, need: xpNeed(1), swingT: 9, swingDir: Math.PI, moving: false, speed: 0 };
     this.skills = { staff: 1 }; this.cds = { staff: 0.6, eye: 0.5, fire: 0, freeze: 2 };
-    this.enemies = []; this.shots = []; this.gems = []; this.drops = []; this.kills = 0; this.spawnAcc = 0; this.giantT = 60; this.waveT = 50;
+    this.enemies = []; this.shots = []; this.gems = []; this.drops = []; this.kills = 0; this.spawnAcc = 0; this.giantT = 60; this.waveT = 60;
     this.boss = null; this.choices = null; this.pendingLv = 0; this.hitN = 0;
     this.stats = { dmg: 0, taken: 0, gems: 0, peaches: 0, chests: 0 };
   }
@@ -112,7 +112,7 @@ export class Sim {
       this.spawnEnemy(t > 40 && r < 0.2 ? 'archer' : t > 80 && r < 0.42 ? 'hound' : 'soldier');
     }
     if (!bossOn && (this.waveT -= dt) <= 0) {
-      this.waveT = 50; const n = Math.min(60, 20 + Math.floor(t / 8)), p = this.p;
+      this.waveT = 50; const n = Math.min(60, 16 + Math.floor(t / 7)), p = this.p;
       for (let i = 0; i < n && this.enemies.length < CFG.cap; i++) {
         const a = (i / n) * TAU, d = 17; let x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d; const rr = Math.hypot(x, z), R = CFG.arenaR - 1; if (rr > R) { x *= R / rr; z *= R / rr; }
         this.spawnEnemy('soldier', x, z);
@@ -146,7 +146,7 @@ export class Sim {
 
   // ---- enemies ----
   updateEnemies(dt) {
-    const p = this.p, dmgK = this.D.dmg * (1 + this.time / 600);
+    const p = this.p, dmgK = this.D.dmg * (1 + this.time / 600) * Math.min(1, 0.55 + this.time / 240);
     for (const e of this.enemies) {
       if (e.dead) continue;
       e.flash -= dt; e.cloneCd -= dt;

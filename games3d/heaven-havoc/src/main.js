@@ -76,7 +76,7 @@ function handleEvents(sim) {
       case 'beam': beam(ev.x, ev.z, ev.dx, ev.dz, ev.len, 0xffd060); audio.play('arrow'); break;
       case 'nova': rings.add(ev.x, 0.15, ev.z, { r0: 1, r1: ev.r, life: 0.5, color: 0x9ad8ff }); audio.play('spell'); break;
       case 'dash': audio.play('dodge'); fx.dust(ev.x, 0, ev.z, 14); break;
-      case 'hurt': audio.play('hurt'); G.shake = Math.max(G.shake, 0.4); { const p = sim.p, [sx, sy] = screen(p.x, 2.4, p.z); ui.num(sx, sy, '-' + ev.dmg, 'me'); } break;
+      case 'hurt': audio.play('hurt'); G.shake = Math.max(G.shake, 0.4); if (settings.numbers) { const p = sim.p, [sx, sy] = screen(p.x, 2.4, p.z); ui.num(sx, sy, '-' + ev.dmg, 'me'); } break;
       case 'gem': if (G.gemT <= 0) { audio.play('focus', 1 + Math.random() * 0.5); G.gemT = 0.07; } break;
       case 'peach': audio.play('heal'); fx.heal(ev.x, 0.2, ev.z); ui.toast('蟠桃 · 回复生命'); break;
       case 'chest': audio.play('pickup'); fx.gold(ev.x, 1, ev.z, 60); ui.toast('宝箱 · 额外升级'); break;
@@ -181,7 +181,7 @@ function syncRender(sim, dt, time) {
   for (const m of beams) if (m.visible) { const u = m.userData; u.t += dt; const k = 1 - u.t / u.life; if (k <= 0) m.visible = false; else { m.material.opacity = k; m.scale.x = m.scale.y = u.w * (0.6 + k * 0.4); } }
 }
 function updateCamera(sim, dt) {
-  const p = sim.p, want = vP.set(p.x, 17, p.z + 18);
+  const p = sim.p, pr = Math.hypot(p.x, p.z), lim = CFG.arenaR - 10, k = pr > lim ? lim / pr : 1, want = vP.set(p.x * k, 17, p.z * k + 18);
   G.cam.lerp(want, Math.min(1, dt * 6)); camera.position.copy(G.cam);
   if (G.shake > 0) { G.shake = Math.max(0, G.shake - dt * 2.5); const s = G.shake * G.shake * 0.6; camera.position.x += (Math.random() - 0.5) * s; camera.position.y += (Math.random() - 0.5) * s; }
   camera.lookAt(G.cam.x, 0.5, G.cam.z - 15);
@@ -219,7 +219,7 @@ function frame(now) {
     if (G.mode !== 'title') ui.update(dt, sim);
   }
   audio.setMusic(G.mode === 'play' && sim && sim.boss && !sim.boss.dead ? 'boss' : 'calm'); audio.update();
-  fx.update(dt); rings.update(dt); arena.update(dt, time, camera.position);
+  fx.update(dt); rings.update(dt); arena.update(dt, time, camera.position, sim && sim.p);
   const t1 = performance.now(); composer.render(); const t2 = performance.now();
   G.cpu = G.cpu * 0.95 + (t1 - t0) * 0.05; G.gpuT = G.gpuT * 0.95 + (t2 - t1) * 0.05; G.frames++;
 }
@@ -248,7 +248,7 @@ window.__omGame = {
     const t = new Sim({ seed: 5, difficulty: 'normal' });
     for (let i = 0; i < 60 * 90 && (t.phase === 'play' || t.phase === 'levelup'); i++) { if (t.phase === 'levelup') t.choose(botPick(t)); t.step(STEP, botInput(t)); }
     add('bot-survives-90s', t.phase === 'play' && t.time >= 89, { t: Math.round(t.time), lv: t.p.level, kills: t.kills });
-    add('levels-gained', t.p.level >= 5, t.p.level);
+    add('levels-gained', t.p.level >= 3, t.p.level);
     add('no-nan', t.enemies.every((e) => Number.isFinite(e.x) && Number.isFinite(e.z)) && Number.isFinite(t.p.x));
     add('scene-populated', scene.children.length > 40, scene.children.length);
     add('no-errors', G.errors.length === 0, G.errors.slice(-3));

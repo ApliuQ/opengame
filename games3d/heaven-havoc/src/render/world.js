@@ -27,7 +27,7 @@ export function buildArena(scene, quality = 'high') {
     fragmentShader: `uniform float t; varying vec2 vW; float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
       float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
       void main(){ vec2 p = vW * 0.02 + vec2(t * 0.02, t * 0.01); float v = n(p) * 0.5 + n(p * 2.3) * 0.3 + n(p * 5.1) * 0.2;
-        vec3 c = mix(vec3(0.98,0.86,0.72), vec3(1.0,0.98,0.95), v); float far = smoothstep(200.0, 760.0, length(vW)); gl_FragColor = vec4(mix(c, vec3(1.0,0.84,0.6), far), 1.0); }` }));
+        vec3 c = mix(vec3(0.72,0.66,0.66), vec3(0.88,0.85,0.84), v); float far = smoothstep(200.0, 760.0, length(vW)); gl_FragColor = vec4(mix(c, vec3(1.0,0.84,0.6), far), 1.0); }` }));
   sea.position.y = -6; scene.add(sea);
   const floor = new THREE.Mesh(new THREE.CircleGeometry(R + 1.5, 96).rotateX(-Math.PI / 2), std(0xffffff, { map: marbleTexture(), roughness: 0.35, metalness: 0.05 }));
   floor.receiveShadow = true; scene.add(floor);
@@ -37,13 +37,15 @@ export function buildArena(scene, quality = 'high') {
   const inlay = new THREE.Mesh(new THREE.RingGeometry(9.6, 10.2, 96).rotateX(-Math.PI / 2), gold); inlay.position.y = 0.02; scene.add(inlay);
   const inlay2 = new THREE.Mesh(new THREE.RingGeometry(30, 30.5, 128).rotateX(-Math.PI / 2), gold); inlay2.position.y = 0.02; scene.add(inlay2);
   const pillarG = new THREE.CylinderGeometry(0.9, 1.05, 14, 16), capG = new THREE.CylinderGeometry(1.5, 1.1, 1.2, 16), baseG = new THREE.CylinderGeometry(1.4, 1.6, 0.8, 16);
-  const NP = 20;
+  const NP = 20, occluders = [];
   for (let i = 0; i < NP; i++) {
     const a = (i / NP) * Math.PI * 2; if (Math.abs(Math.sin(a) + 1) < 0.08) continue;
     const x = Math.cos(a) * (R + 4), z = Math.sin(a) * (R + 4);
-    const p = new THREE.Mesh(pillarG, red); p.position.set(x, 7, z); p.castShadow = true; scene.add(p);
-    const c = new THREE.Mesh(capG, gold); c.position.set(x, 14.4, z); scene.add(c);
-    const b = new THREE.Mesh(baseG, jade); b.position.set(x, 0.4, z); scene.add(b);
+    const fade = z > 0, mats = fade ? [red, gold, jade].map((m) => Object.assign(m.clone(), { transparent: true })) : [red, gold, jade];
+    const p = new THREE.Mesh(pillarG, mats[0]); p.position.set(x, 7, z); p.castShadow = true; scene.add(p);
+    const c = new THREE.Mesh(capG, mats[1]); c.position.set(x, 14.4, z); scene.add(c);
+    const b = new THREE.Mesh(baseG, mats[2]); b.position.set(x, 0.4, z); scene.add(b);
+    if (fade) occluders.push({ x, z, mats, o: 1 });
   }
   const gate = new THREE.Group(), W = 9;
   for (const sd of [-1, 1]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.4, 22, 12), red); p.position.set(sd * W, 11, 0); p.castShadow = true; gate.add(p); }
@@ -68,9 +70,19 @@ export function buildArena(scene, quality = 'high') {
   scene.add(puffs);
   return {
     sun,
-    update(dt, time, focus) {
+    update(dt, time, focus, player) {
       sea.material.uniforms.t.value = time; sky.position.copy(focus);
       sun.position.set(focus.x + 40, 70, focus.z + 25); sun.target.position.set(focus.x, 0, focus.z);
+      for (const oc of occluders) {
+        let want = 1;
+        if (player) {
+          const ax = player.x, az = player.z, bx = focus.x - ax, bz = focus.z - az, L = bx * bx + bz * bz || 1;
+          const t = Math.max(0, Math.min(1, ((oc.x - ax) * bx + (oc.z - az) * bz) / L)), dx = ax + bx * t - oc.x, dz = az + bz * t - oc.z;
+          if (dx * dx + dz * dz < 16) want = 0.18;
+        }
+        oc.o += (want - oc.o) * Math.min(1, dt * 8);
+        for (const m of oc.mats) { m.opacity = oc.o; m.depthWrite = oc.o > 0.95; }
+      }
     }
   };
 }
