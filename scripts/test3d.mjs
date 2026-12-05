@@ -7,6 +7,7 @@ import { testPulse } from './test3d-pulse.mjs';
 import { testGolf } from './test3d-golf.mjs';
 import { testOutpost } from './test3d-outpost.mjs';
 import { testFactory } from './test3d-factory.mjs';
+import { testHeist } from './test3d-heist.mjs';
 import { Sim, mulberry, EMPTY_INPUT } from '../games3d/staff-legend/src/sim/sim.js';
 import { Bot } from '../games3d/staff-legend/src/sim/bot.js';
 import { groundY, constrain, ARENA } from '../games3d/staff-legend/src/sim/terrain.js';
@@ -150,6 +151,7 @@ testPulse(check);
 
 // ---- Wonder Golf (mini-golf) ----
 testGolf(check);
+testHeist(check);
 testOutpost(check);
 testFactory(check);
 console.log(`\n3D tests: ${pass} passed, ${fail} failed`);

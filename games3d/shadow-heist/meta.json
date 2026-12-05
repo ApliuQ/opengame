@@ -1,0 +1,13 @@
+{
+  "id": "shadow-heist",
+  "title": "暗影大盗",
+  "subtitle": "午夜潜入",
+  "en": "Shadow Heist: Midnight Infiltration",
+  "genre": "3D turn-based stealth puzzle",
+  "engine": "Three.js WebGL2",
+  "platforms": ["web", "windows-desktop", "steam"],
+  "controls": ["keyboard-mouse"],
+  "description": "回合制潜入解谜：你每走一步，守卫也行动一次。避开视线、从背后击倒守卫、躲进灌木、扔石子引开注意、用钥匙开门、钻通风管道，偷走宝石后从出口逃脱。12 层精心设计的关卡，每关三颗星：逃脱、偷到宝石、步数不超过标准。",
+  "controlsText": "WASD / 方向键或点击相邻格移动 · 空格原地等待 · R 投掷石子 · Z 撤销 · H 提示 · Esc 暂停",
+  "themeColor": "#6b7cff"
+}

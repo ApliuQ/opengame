@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>暗影大盗 · 午夜潜入</title><link rel="icon" href="data:,"><style>*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#0d0f1a;color:#e8ecff;font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;user-select:none}
+canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ui{position:fixed;inset:0;pointer-events:none}
+.mroot{position:absolute;inset:0;pointer-events:none}
+.hud{position:absolute;inset:0;transition:opacity .4s}
+.card{background:rgba(18,22,40,.82);border-radius:14px;box-shadow:0 6px 22px rgba(0,0,0,.45)}
+.lv{position:absolute;left:22px;top:20px;padding:12px 20px;min-width:220px}.lv span{font-size:13px;color:#9aa6e0;letter-spacing:2px}.lv b{display:block;font-size:26px;letter-spacing:4px;color:#fff}
+.stat{position:absolute;left:22px;top:112px;padding:10px 20px;font-size:15px;line-height:1.8;color:#c8d0ff}.stat b{color:#fff;margin:0 4px}.stat .ok{color:#5ef0a0}
+.tip{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);max-width:760px;padding:10px 22px;font-size:16px;color:#e8ecff;text-align:center}
+.keys{position:absolute;right:22px;bottom:22px;padding:10px 16px;font-size:13px;line-height:1.9;color:#9aa6e0}
+.toast{position:absolute;left:50%;top:22px;transform:translateX(-50%);padding:8px 22px;font-size:18px;letter-spacing:2px;opacity:0;transition:opacity .3s;white-space:nowrap}
+.center{position:absolute;left:0;right:0;top:30%;text-align:center;font:bold 58px "KaiTi",serif;letter-spacing:12px;color:#fff;text-shadow:0 3px 18px rgba(80,90,255,.7);opacity:0;transition:opacity .3s}
+.fps{position:absolute;right:8px;top:4px;font-size:11px;color:#7f8ad0;opacity:.7}
+.menu{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;pointer-events:auto;background:radial-gradient(ellipse at center,rgba(20,24,50,.35),rgba(5,6,14,.82))}.menu.show{display:flex}
+.menu h1{font:bold 96px "KaiTi",serif;letter-spacing:26px;margin-bottom:6px;color:#fff;text-shadow:0 4px 24px rgba(107,124,255,.8)}
+.menu h2{font-size:42px;letter-spacing:12px;margin-bottom:18px;color:#fff}.menu .sub{font-size:18px;letter-spacing:10px;color:#b8c2ff;margin-bottom:36px}
+.menu .item{min-width:340px;padding:11px 26px;margin:4px;text-align:center;font-size:21px;letter-spacing:4px;cursor:pointer;color:#e8ecff;border-radius:24px}
+.menu .item.sel,.menu .item:hover{background:rgba(107,124,255,.9);color:#fff}
+.menu .item .v{float:right;color:#ffd040;margin-left:28px}.menu .info{max-width:780px;font-size:16px;line-height:1.9;color:#dfe4ff;text-align:center;margin:8px 0 22px}
+.menu .hint{margin-top:26px;font-size:13px;color:#9aa6e0;letter-spacing:2px}
+</style></head>
+<body><canvas id="game"></canvas><div id="ui"></div><script type="module" src="game.js"></script></body></html>
