@@ -1,0 +1,13 @@
+{
+  "id": "fog-harbor",
+  "title": "雾港渔夫",
+  "subtitle": "深海秘闻",
+  "en": "Fog Harbor: Deep Waters",
+  "genre": "3D open-sea fishing adventure",
+  "engine": "Three.js WebGL2",
+  "platforms": ["web", "windows-desktop", "steam"],
+  "controls": ["keyboard-mouse"],
+  "description": "驾驶小渔船驶出雾港，在浅湾、珊瑚礁、红树沼泽和寒鸦深渊四片海域钓起 19 种鱼，把它们拼进有限的货舱，靠岸卖钱、升级引擎钓竿与打捞吊臂。白天平静，夜里起雾下雨、恐慌攀升，深处的东西会盯上你。打捞 5 件沉船遗物交给守灯人，揭开晨星号失踪之谜。",
+  "controlsText": "W/S 油门 · A/D 转向 · F 下钩 · 空格 收线 · E 靠岸 · Tab 货舱 · Esc 暂停",
+  "themeColor": "#3ac8c0"
+}
