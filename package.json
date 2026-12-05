@@ -13,14 +13,15 @@
     "test:3d": "node scripts/test3d.mjs",
     "smoke:3d": "node scripts/smoke3d.mjs http://localhost:8080/3d/staff-legend/?autoplay=1 60 dist/3d/smoke",
     "desktop:pack": "npm run build:3d && npm --prefix desktop ci && npm --prefix desktop run pack",
-    "desktop:pack:all": "npm run build:3d && npm --prefix desktop ci && node desktop/pack.mjs staff-legend && node desktop/pack.mjs cloud-racer && node desktop/pack.mjs heaven-havoc && node desktop/pack.mjs star-bastion && node desktop/pack.mjs neon-mahjong && node desktop/pack.mjs fog-harbor",
+    "desktop:pack:all": "npm run build:3d && npm --prefix desktop ci && node desktop/pack.mjs staff-legend && node desktop/pack.mjs cloud-racer && node desktop/pack.mjs heaven-havoc && node desktop/pack.mjs star-bastion && node desktop/pack.mjs neon-mahjong && node desktop/pack.mjs fog-harbor && node desktop/pack.mjs hex-hamlet",
     "smoke:desktop": "node scripts/smoke-desktop.mjs",
     "ui:3d": "node scripts/ui3d.mjs",
     "ui:racer": "node scripts/ui-racer.mjs",
     "ui:havoc": "node scripts/ui-havoc.mjs",
     "ui:bastion": "node scripts/ui-bastion.mjs",
     "ui:mahjong": "node scripts/ui-mahjong.mjs",
-    "ui:harbor": "node scripts/ui-harbor.mjs"
+    "ui:harbor": "node scripts/ui-harbor.mjs",
+    "ui:hex": "node scripts/ui-hex.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

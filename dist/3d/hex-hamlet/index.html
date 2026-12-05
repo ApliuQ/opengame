@@ -1,0 +1,31 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>六边小镇 · 田园拼图</title><link rel="icon" href="data:,"><style>*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#bfe6f4;color:#3a3226;font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;user-select:none}
+canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ui{position:fixed;inset:0;pointer-events:none}
+.mroot{position:absolute;inset:0;pointer-events:none}.mroot>.hud{display:none}
+.hud{position:absolute;inset:0;transition:opacity .4s}
+.card{background:rgba(255,250,238,.88);border-radius:14px;box-shadow:0 6px 18px rgba(60,50,30,.18)}
+.score{position:absolute;left:22px;top:20px;padding:12px 20px;min-width:170px}.score b{display:block;font:bold 38px Georgia,serif;color:#5a4a2a}.score span{font-size:13px;color:#8a7a5a;letter-spacing:2px}
+.left{position:absolute;left:22px;top:118px;padding:10px 20px;font-size:15px;color:#6a5a3a}.left b{font:bold 26px Georgia,serif;color:#3a7a3a;margin-left:6px}.left.low b{color:#c0503a}
+.quests{position:absolute;right:22px;top:20px;width:250px;padding:12px 14px}.quests h3{font-size:14px;letter-spacing:3px;color:#7a6a4a;margin-bottom:8px}
+.q{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}.q i{width:18px;height:18px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}.q .bar{flex:1;height:8px;border-radius:4px;background:#e8dcc4;overflow:hidden}.q .bar s{display:block;height:100%;background:#7ab84a}.q em{font-style:normal;color:#8a7a5a;min-width:44px;text-align:right}
+.q.done{opacity:.45}.q.done .bar s{background:#c8a040}.qempty{font-size:13px;color:#a09070}
+.tray{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:flex-end;gap:14px;padding:12px 20px}
+.tray canvas{display:block}.tray .cur{position:relative}.tray .cur .qt{position:absolute;right:-6px;top:-6px;padding:2px 8px;border-radius:10px;font-size:12px;color:#fff;background:#d8803a}
+.tray .hint{font-size:12px;color:#8a7a5a;text-align:center;margin-top:2px}
+.pv{position:absolute;transform:translate(-50%,-100%);padding:4px 10px;border-radius:10px;background:rgba(255,250,238,.92);font:bold 15px sans-serif;color:#3a7a3a;white-space:nowrap;opacity:0;transition:opacity .15s}
+.pop{position:absolute;transform:translate(-50%,-50%);font:bold 22px Georgia,serif;color:#fff;text-shadow:0 2px 6px rgba(60,40,0,.6);pointer-events:none;white-space:nowrap}
+.qtag{position:absolute;transform:translate(-50%,-100%);padding:3px 9px;border-radius:12px;font-size:13px;font-weight:bold;color:#fff;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.toast{position:absolute;left:50%;top:22px;transform:translateX(-50%);padding:8px 22px;font-size:18px;letter-spacing:2px;opacity:0;transition:opacity .3s;white-space:nowrap}
+.center{position:absolute;left:0;right:0;top:32%;text-align:center;font:bold 54px "KaiTi",serif;letter-spacing:10px;color:#fff;text-shadow:0 3px 14px rgba(60,40,0,.5);opacity:0;transition:opacity .3s}
+.fps{position:absolute;right:8px;bottom:4px;font-size:11px;color:#3a6a3a;opacity:.7}
+.menu{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;pointer-events:auto;background:radial-gradient(ellipse at center,rgba(255,250,235,.25),rgba(80,110,90,.55))}.menu.show{display:flex}
+.menu h1{font:bold 92px "KaiTi",serif;letter-spacing:26px;margin-bottom:6px;color:#fffaf0;text-shadow:0 4px 18px rgba(60,40,0,.45)}
+.menu h2{font-size:40px;letter-spacing:12px;margin-bottom:18px;color:#fffaf0;text-shadow:0 2px 10px rgba(60,40,0,.5)}.menu .sub{font-size:18px;letter-spacing:10px;color:#fff6d8;margin-bottom:36px;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+.menu .item{min-width:320px;padding:11px 26px;margin:4px;text-align:center;font-size:21px;letter-spacing:4px;cursor:pointer;color:#fffaf0;border-radius:24px;text-shadow:0 1px 4px rgba(0,0,0,.4)}
+.menu .item.sel,.menu .item:hover{background:rgba(255,250,235,.9);color:#4a6a2a;text-shadow:none}
+.menu .item .v{float:right;color:#d88a3a;margin-left:28px}.menu .info{max-width:760px;font-size:16px;line-height:1.9;color:#fffaf0;text-align:center;margin:8px 0 22px;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.menu .hint{margin-top:26px;font-size:13px;color:#f4f0e0;letter-spacing:2px}
+</style></head>
+<body><canvas id="game"></canvas><div id="ui"></div><script type="module" src="game.js"></script></body></html>

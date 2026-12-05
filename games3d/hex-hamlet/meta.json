@@ -1,0 +1,13 @@
+{
+  "id": "hex-hamlet",
+  "title": "六边小镇",
+  "subtitle": "田园拼图",
+  "en": "Hex Hamlet: Patchwork Isles",
+  "genre": "3D hex tile-placement puzzle builder",
+  "engine": "Three.js WebGL2",
+  "platforms": ["web", "windows-desktop", "steam"],
+  "controls": ["keyboard-mouse"],
+  "description": "把一块块六边形地块拼成会生长的田园小岛：草地、森林、麦田、村庄、河流与铁路。边缘相接得分，六边全吻合是完美地块并奖励额外地块；完成森林、麦田、村庄、河流和铁路的规模任务获得更多地块。地块用完时结算总分。",
+  "controlsText": "鼠标移动预览 · 左键放置 · 右键 / R / 滚轮 旋转 · 拖动平移 · Esc 暂停",
+  "themeColor": "#86c454"
+}
