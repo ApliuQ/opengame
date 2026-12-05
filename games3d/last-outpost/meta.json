@@ -1,0 +1,13 @@
+{
+  "id": "last-outpost",
+  "title": "末日据点",
+  "subtitle": "夜幕围城",
+  "en": "Last Outpost: Night Siege",
+  "genre": "3D first-person zombie wave survival shooter",
+  "engine": "Three.js WebGL2",
+  "platforms": ["web", "windows-desktop", "steam"],
+  "controls": ["keyboard-mouse"],
+  "description": "末日之夜，你守在废弃加油站的围墙里。尸群一波比一波多、一波比一波快：它们会撕开窗户上的木板爬进来。射击、爆头、近战、投雷，修补木板赚积分，买墙上的武器、喝强化饮料、打开仓库大门、赌一把神秘补给箱，看你能撑到第几波。",
+  "controlsText": "WASD 移动 · 鼠标瞄准 · 左键射击 · 右键瞄准镜 · R 换弹 · F 修窗/购买 · V 近战 · G 手雷 · Q/滚轮 换枪 · Shift 冲刺 · Esc 暂停",
+  "themeColor": "#c83a2a"
+}
