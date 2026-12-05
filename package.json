@@ -13,7 +13,7 @@
     "test:3d": "node scripts/test3d.mjs",
     "smoke:3d": "node scripts/smoke3d.mjs http://localhost:8080/3d/staff-legend/?autoplay=1 60 dist/3d/smoke",
     "desktop:pack": "npm run build:3d && npm --prefix desktop ci && npm --prefix desktop run pack",
-    "desktop:pack:all": "npm run build:3d && npm --prefix desktop ci && node desktop/pack.mjs staff-legend && node desktop/pack.mjs cloud-racer && node desktop/pack.mjs heaven-havoc && node desktop/pack.mjs star-bastion && node desktop/pack.mjs neon-mahjong && node desktop/pack.mjs fog-harbor && node desktop/pack.mjs hex-hamlet && node desktop/pack.mjs pulse-rails && node desktop/pack.mjs wonder-golf && node desktop/pack.mjs last-outpost",
+    "desktop:pack:all": "npm run build:3d && npm --prefix desktop ci && node desktop/pack.mjs staff-legend && node desktop/pack.mjs cloud-racer && node desktop/pack.mjs heaven-havoc && node desktop/pack.mjs star-bastion && node desktop/pack.mjs neon-mahjong && node desktop/pack.mjs fog-harbor && node desktop/pack.mjs hex-hamlet && node desktop/pack.mjs pulse-rails && node desktop/pack.mjs wonder-golf && node desktop/pack.mjs last-outpost && node desktop/pack.mjs orbit-factory",
     "smoke:desktop": "node scripts/smoke-desktop.mjs",
     "ui:3d": "node scripts/ui3d.mjs",
     "ui:racer": "node scripts/ui-racer.mjs",
@@ -24,7 +24,8 @@
     "ui:hex": "node scripts/ui-hex.mjs",
     "ui:pulse": "node scripts/ui-pulse.mjs",
     "ui:golf": "node scripts/ui-golf.mjs",
-    "ui:outpost": "node scripts/ui-outpost.mjs"
+    "ui:outpost": "node scripts/ui-outpost.mjs",
+    "ui:factory": "node scripts/ui-factory.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

@@ -1,0 +1,13 @@
+{
+  "id": "orbit-factory",
+  "title": "轨道工厂",
+  "subtitle": "星环流水线",
+  "en": "Orbit Factory: Starline Assembly",
+  "genre": "3D factory automation / logistics builder",
+  "engine": "Three.js WebGL2",
+  "platforms": ["web", "windows-desktop", "steam"],
+  "controls": ["keyboard-mouse"],
+  "description": "在漂浮于气态巨行星旁的小行星上从零建起自动化工厂：在矿脉上架钻机，用传送带、分流器和立交桥把铁矿、铜矿、星晶送进熔炉与组装机，一步步做出齿轮、铜线、电路板，最终量产跃迁核心点亮星门。十个里程碑逐步解锁建筑与配方，加急订单赚取额外信用点，三条升级线让整条流水线越跑越快。",
+  "controlsText": "1-7 选择建筑 · 左键放置/拖动铺带 · 右键拆除 · R 旋转 · E 切换配方 · Q 吸取 · WASD/中键拖动 平移 · 滚轮缩放 · 空格暂停 · F 加速 · Esc 菜单",
+  "themeColor": "#38d8ff"
+}

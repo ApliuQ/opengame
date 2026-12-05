@@ -1,0 +1,94 @@
+// Browser interaction test for Orbit Factory: real mouse building (drill, drag-laid belts, erase, pipette), hotkeys, locked tools, recipes, upgrades, pause, autosave/continue and an autoplay run to the warp gate on the GPU.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import puppeteer from 'puppeteer-core';
+
+const base = process.argv[2] || 'http://localhost:8080/3d/orbit-factory/';
+const out = process.argv[3] || 'dist/3d/ui-factory';
+fs.mkdirSync(out, { recursive: true });
+const browser = await puppeteer.launch({
+  executablePath: process.env.CHROME || 'C:/devin/chrome/chrome-win64/chrome.exe', headless: process.env.HEADFUL ? false : 'new',
+  args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--window-size=1600,900', '--user-data-dir=' + fs.mkdtempSync(path.join(os.tmpdir(), 'of-ui-'))],
+  defaultViewport: { width: 1600, height: 900 }
+});
+const page = await browser.newPage();
+const errors = [];
+page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+let pass = 0, fail = 0;
+const check = (n, ok, info = '') => { ok ? pass++ : fail++; console.log(`${ok ? 'PASS' : 'FAIL'} ${n} ${info}`); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const st = () => page.evaluate(() => window.__omGame.getState());
+const act = (a) => page.evaluate((x) => window.__omGame.sendAction(x), a);
+const until = async (pred, ms = 3000) => { const t0 = Date.now(); let v; do { v = await st(); if (pred(v)) return v; await sleep(60); } while (Date.now() - t0 < ms); return v; };
+const tap = async (k, hold = 90) => { await page.keyboard.down(k); await sleep(hold); await page.keyboard.up(k); await sleep(120); };
+const text = (sel) => page.$eval(sel, (e) => e.textContent).catch(() => '');
+const visible = (sel) => page.$eval(sel, (e) => getComputedStyle(e).display !== 'none' && +getComputedStyle(e).opacity > 0.05).catch(() => false);
+const shot = (n) => page.screenshot({ path: `${out}/${n}.png` });
+const tile = (x, z) => page.evaluate((a, b) => window.__omGame.tileScreen(a, b), x, z);
+const at = (x, z) => page.evaluate((a, b) => window.__omGame.at(a, b), x, z);
+const can = (b, x, z, d) => page.evaluate((a, b2, c, e) => window.__omGame.canPlace(a, b2, c, e), b, x, z, d);
+const moveTo = async (x, z, steps = 4) => { const p = await tile(x, z); await page.mouse.move(p.x, p.y, { steps }); await sleep(120); return p; };
+const clickTile = async (x, z, button = 'left') => { await moveTo(x, z); await page.mouse.down({ button }); await sleep(60); await page.mouse.up({ button }); await sleep(200); };
+async function freeSpot(b, x0 = 22, z0 = 18) { for (let r = 0; r < 12; r++) for (let x = x0 - r; x <= x0 + r; x++) for (let z = z0 - r; z <= z0 + r; z++) if (await can(b, x, z, 1) && await can(b, x + 1, z, 1)) return { x, z }; return null; }
+await page.goto(base, { waitUntil: 'load' });
+await page.waitForFunction(() => window.__omGame && window.__omGame.getState().mode === 'title', { timeout: 30000 });
+let s = await st();
+check('title menu shown on GPU', s.menu === '轨道工厂' && !s.software, s.gpu);
+await sleep(5000); await shot('1-title');
+await page.mouse.move(1590, 10); await tap('Enter'); s = await until((v) => v.mode === 'play');
+check('Enter starts a new factory with starting credits', s.mode === 'play' && s.buildings === 0 && s.credits === 400 && s.tool === 'belt', `b=${s.buildings} c=${s.credits}`);
+await act({ type: 'cam', cam: { ttx: -4, ttz: 1, tdist: 26 } }); await sleep(900);
+await tap('Digit2'); s = await st(); check('2 selects the drill', s.tool === 'drill');
+await tap('KeyR'); s = await st(); check('R rotates the build direction', s.dir === 2, `dir=${s.dir}`);
+await moveTo(11, 10); s = await st(); check('hover tracks the tile under the mouse', s.hover && s.hover.x === 11 && s.hover.z === 10, JSON.stringify(s.hover));
+check('hovering ore shows the info panel', await visible('.info') && /矿脉/.test(await text('.info')), await text('.info'));
+await clickTile(11, 10); let b = await at(11, 10);
+check('left click builds a drill on ore', b && b.type === 'drill' && b.dir === 2);
+await clickTile(14, 4); s = await st(); check('drills cannot be placed off ore', !(await at(14, 4)) || (await at(14, 4)).type !== 'drill');
+await tap('Digit1'); await tap('KeyR'); await tap('KeyR'); await tap('KeyR'); s = await st(); check('belt tool with direction east', s.tool === 'belt' && s.dir === 1, `dir=${s.dir}`);
+let p = await moveTo(11, 11); await page.mouse.down();
+for (const [x, z] of [[18, 11], [18, 15], [19, 15]]) { p = await tile(x, z); await page.mouse.move(p.x, p.y, { steps: 14 }); await sleep(80); }
+await page.mouse.up(); await sleep(300);
+const line = []; for (let x = 11; x <= 18; x++) line.push(await at(x, 11)); for (let z = 12; z <= 15; z++) line.push(await at(18, z));
+check('dragging lays a continuous belt line', line.every((q) => q && q.type === "belt"), line.map((q) => (q ? q.dir : '-')).join(''));
+check('drag corners are re-aimed automatically', line[0].dir === 1 && line[7].dir === 2 && line[11].dir === 1, `${line[7].dir}/${line[11].dir}`);
+await tap('KeyF'); await tap('KeyF'); s = await st(); check('F cycles game speed', s.speed === 3, `speed=${s.speed}`);
+s = await until((v) => v.delivered.iron >= 2, 15000); check('ore flows over the belts into the hub', s.delivered.iron >= 2 && s.credits > 300, `iron=${s.delivered.iron}`);
+await shot('2-first-line');
+await moveTo(11, 10); check('hovering a drill shows its status', /钻机/.test(await text('.info')), await text('.info'));
+await clickTile(14, 11, 'right'); s = await st(); check('right click removes a belt', !(await at(14, 11)));
+await moveTo(13, 11); await tap('KeyQ'); s = await st(); check('Q picks the hovered building type and direction', s.tool === 'belt' && s.dir === 1);
+await clickTile(14, 11); check('left click rebuilds the gap', (await at(14, 11))?.type === 'belt');
+await tap('Space'); s = await st(); const t0 = s.time; await sleep(600); const s2 = await st(); check('Space pauses the simulation', s2.paused && s2.time === t0 && /暂停/.test(await text('.bank .spd')));
+await tap('Space'); await tap('KeyF'); s = await st(); check('Space resumes', !s.paused && s.speed === 1);
+await tap('Digit3'); s = await st(); check('locked buildings cannot be selected', s.tool !== 'smelter' && /尚未解锁/.test(await text('.toast')), await text('.toast'));
+await act({ type: 'milestone', i: 3 }); await act({ type: 'credits', n: 5000 }); await sleep(300);
+await tap('Digit4'); s = await st(); check('assembler unlocks after milestones and shows recipes', s.tool === 'assembler' && await visible('.recipes.on'), s.recipe);
+const sp = await freeSpot('assembler'); await clickTile(sp.x, sp.z); b = await at(sp.x, sp.z);
+check('assembler placed with the selected recipe', b && b.type === 'assembler' && b.recipe === 'gear', JSON.stringify(sp));
+await moveTo(sp.x, sp.z); await tap('KeyE'); b = await at(sp.x, sp.z); check('E cycles the hovered assembler recipe', b.recipe === 'wire', b.recipe);
+check('assembler info lists recipe inputs', /铜锭/.test(await text('.info')), await text('.info'));
+await page.click('.tool[data-t="smelter"]'); s = await st(); check('clicking the tool bar selects a tool', s.tool === 'smelter');
+await act({ type: 'points', n: 1 }); await sleep(300); await page.click('.up[data-k="belt"]'); s = await st(); check('clicking an upgrade spends a point', s.up.belt === 1 && s.points === 0, JSON.stringify(s.up));
+await page.mouse.move(800, 450); await sleep(300); await shot('3-tools');
+await tap('Escape'); s = await until((v) => v.mode === 'pause'); check('Esc opens the pause menu', s.menu === '暂停');
+await sleep(300); await tap('Escape'); s = await until((v) => v.mode === 'play'); check('Esc resumes', s.mode === 'play');
+const nb = s.buildings; await tap('Escape'); await until((v) => v.mode === 'pause');
+await page.reload({ waitUntil: 'load' }); await page.waitForFunction(() => window.__omGame && window.__omGame.getState().mode === 'title', { timeout: 30000 });
+check('title offers to continue the saved factory', /存档/.test(await text('.mroot')), await text('.mroot .info'));
+await page.mouse.move(1590, 10); await tap('Enter'); s = await until((v) => v.mode === 'play');
+check('continue restores the saved layout', s.buildings === nb && s.up.belt === 1, `${s.buildings}/${nb}`);
+await act({ type: 'start', fresh: true, seed: 3 }); await act({ type: 'auto', on: true }); await act({ type: 'cam', cam: { ttx: 0, ttz: 1, tdist: 34 } });
+for (let i = 0; i < 20 && !(await st()).won; i++) await act({ type: 'run', sec: 60 });
+s = await st(); check('autoplay lights the warp gate', s.won, `t=${Math.round(s.time)} ms=${s.ms}`);
+await sleep(1500); await page.mouse.move(1590, 10); await shot('4-warp');
+s = await until((v) => v.mode === 'results', 8000); check('victory shows the results screen', /星门点亮/.test(s.menu || ''), s.menu);
+await sleep(800); await shot('5-results');
+await tap('Enter'); s = await until((v) => v.mode === 'play'); check('free build continues after victory', s.mode === 'play' && s.won);
+await sleep(1500); s = await st(); check('frame rate is healthy with a full factory', s.fps >= 40, `fps=${s.fps} draws=${s.draws}`);
+const self = await page.evaluate(() => window.__omGame.runSelfTests()); check('runSelfTests', self.ok, JSON.stringify(self.results));
+check('no console errors', errors.length === 0 && s.errors.length === 0, errors.join(' | '));
+console.log(`Factory UI tests: ${pass} passed, ${fail} failed`);
+await browser.close(); process.exit(fail ? 1 : 0);
