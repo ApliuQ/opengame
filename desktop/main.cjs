@@ -11,11 +11,12 @@ app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 const ROOT = path.join(__dirname, 'app');
 function createWindow() {
   const win = new BrowserWindow({
-    width: 1600, height: 900, minWidth: 960, minHeight: 540, backgroundColor: '#000000', show: false,
+    width: 1600, height: 900, minWidth: 960, minHeight: 540, backgroundColor: '#000000', show: true,
     fullscreen: !process.argv.includes('--windowed'), autoHideMenuBar: true, title: 'Staff Legend · 棍破山河',
     webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true, backgroundThrottling: false }
   });
-  win.once('ready-to-show', () => win.show());
+  // Re-assert size and focus after load: some virtual displays leave a windowed D3D11 surface black until it is resized.
+  win.webContents.once('did-finish-load', () => { if (!win.isFullScreen()) { const [w, h] = win.getSize(); win.setSize(w + 1, h); win.setSize(w, h); } win.focus(); });
   win.webContents.on('before-input-event', (e, input) => {
     if (input.type === 'keyDown' && (input.key === 'F11' || (input.alt && input.key === 'Enter'))) { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); }
   });
