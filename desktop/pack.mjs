@@ -10,9 +10,9 @@ if (!fs.existsSync(path.join(src, 'index.html'))) throw new Error('Run `npm run 
 fs.rmSync(app, { recursive: true, force: true });
 fs.cpSync(src, app, { recursive: true });
 const out = await packager({
-  dir: here, out: path.join(here, 'out'), overwrite: true, platform: 'win32', arch: 'x64', name: 'StaffLegend',
+  dir: here, out: process.env.PACK_OUT || path.join(here, 'out'), overwrite: true, platform: 'win32', arch: 'x64', name: 'StaffLegend',
   executableName: 'StaffLegend', appCopyright: 'Staff Legend', asar: true,
-  ignore: [/^\/out($|\/)/, /^\/pack\.mjs$/, /^\/node_modules\/\.cache/],
+  ignore: [/^\/out[^/]*($|\/)/, /^\/pack\.mjs$/, /^\/node_modules\/\.cache/],
   win32metadata: { CompanyName: 'ApliuQ', FileDescription: 'Staff Legend', ProductName: 'Staff Legend' }
 });
 console.log('packaged:', out.join(', '));
