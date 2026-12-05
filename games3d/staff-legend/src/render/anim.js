@@ -198,7 +198,7 @@ export function tigerPose(e, time) {
   const t = e.t;
   let pose = idle;
   switch (e.state) {
-    case 'dead': pose = keys(t, [[0, idle], [0.6, Object.assign({}, tail, { bodyRz: 1.45, bodyY: -0.75, neck: [0.3, 0, 0], jaw: [0.5, 0, 0], fLa: [-0.6, 0, 0], bLa: [0.6, 0, 0] })]]); break;
+    case 'dead': pose = keys(t, [[0, idle], [0.6, Object.assign({}, tail, { bodyRz: 1.4, bodyY: 0.3, neck: [0.3, 0, 0], jaw: [0.5, 0, 0], fLa: [-0.6, 0, 0], bLa: [0.6, 0, 0] })]]); break;
     case 'chase': case 'return': {
       const sp = Math.hypot(e.vx, e.vz);
       pose = sp < 0.3 ? idle : Object.assign(tGait(time * (4 + sp * 0.9), Math.min(1, sp / 5), sp > 6), tail);

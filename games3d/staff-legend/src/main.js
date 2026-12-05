@@ -420,6 +420,7 @@ window.__omGame = {
     switch (a.type) {
       case 'start': newGame(a.fresh === false ? store.get('save', null) : null); break;
       case 'autoplay': G.auto = a.on !== false; if (!G.sim) newGame(null); if (G.bot) G.bot = new Bot(a.skill || 1, mulberry(a.seed || 7)); break;
+      case 'killBoss': if (G.sim) { const e = G.sim.enemies.find((x) => x.kind === (a.kind || 'tiger') && x.state !== 'dead'); if (e) G.sim.killEnemy(e); } break;
       case 'teleport': if (G.sim) { const p = G.sim.player; p.x = a.x; p.z = a.z; G.cam.tgt.set(p.x, groundY(p.x, p.z) + 1.5, p.z); } break;
       case 'pause': if (G.mode === 'play') pauseMenu(); break;
       case 'resume': if (ui.cur && ui.cur.back) ui.cur.back(); break;

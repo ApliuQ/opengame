@@ -644,7 +644,7 @@ export class Sim {
     return {
       phase: this.phase, time: +this.time.toFixed(2), x: +p.x.toFixed(2), z: +p.z.toFixed(2), hp: Math.round(p.hp), maxHp: this.maxHp,
       st: Math.round(p.st), focus: Math.round(p.focus), mana: Math.round(p.mana), gourd: p.gourd, state: p.state,
-      lock: p.lock ? p.lock.kind : null, alive: this.alive.length, boss: b ? { hp: Math.round(b.hp), maxHp: b.maxHp, phase: b.phase, state: b.state } : null,
+      lock: p.lock ? p.lock.kind : null, alive: this.alive.length, boss: b ? { hp: Math.round(b.hp), maxHp: b.maxHp, phase: b.phase, state: b.state, x: +b.x.toFixed(1), z: +b.z.toFixed(1) } : null,
       spirit: this.save.spirit, deaths: this.save.deaths, gate: this.gate, stats: Object.assign({}, this.stats)
     };
   }
