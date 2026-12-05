@@ -175,6 +175,16 @@ function playInput() {
   else if (edge.has('KeyZ')) undo();
   else if (edge.has('KeyH')) hint();
 }
+// Attract / smoke-test mode (?autoplay=1): the solver plays every floor with its gem route, one turn every 0.35 s.
+G.autoplay = params.get('autoplay') === '1'; G.autoT = 0; G.plan = null;
+function autoplayStep(dt) {
+  if ((G.autoT -= dt) > 0) return;
+  G.autoT = 0.35;
+  if (G.mode === 'result') { G.plan = null; startLevel(G.sim.phase === 'won' ? (G.level + 1) % LEVELS.length : G.level); return; }
+  if (G.mode !== 'play' || G.busy || G.sim.phase !== 'play') return;
+  if (!G.plan || !G.plan.length) { const r = solveFrom(G.sim.clone(), { gem: G.sim.hasGem && !G.sim.gem, limit: 200000 }) || solveFrom(G.sim.clone(), { limit: 200000 }); G.plan = r ? r.path.slice() : null; }
+  if (G.plan && G.plan.length) doAct(G.plan.shift());
+}
 let last = performance.now(), fpsT = 0;
 function frame(now) {
   requestAnimationFrame(frame);
@@ -186,6 +196,7 @@ function frame(now) {
   } else ui.menu.nav(nav);
   edge.clear();
   if (G.mode === 'title' && G.sim) { G.cam.yaw += dt * 0.08; }
+  if (G.autoplay) autoplayStep(dt);
   const s = G.sim;
   if (s) { G.busy = board.update(s, dt, G.time); board.pos(s.p.x, s.p.y, tmp); lamp.position.set(tmp.x, 1.6, tmp.z); }
   const c = G.cam; c.dist += (c.tdist - c.dist) * Math.min(1, dt * 6);
@@ -198,9 +209,14 @@ const hook = {
     sim: G.sim ? G.sim.summary() : null, progress: JSON.parse(JSON.stringify(G.progress)), stars: starCount(), draws: renderer.info.render.calls, cam: { ...G.cam } }),
   cellScreen: (x, y) => screenOf(x, y),
   sightCount: () => (G.sim ? G.sim.guards.filter((g) => g.alive).reduce((a, g) => a + G.sim.sight(g).length, 0) : 0),
+  getStats: () => ({ fps: G.fps, drawCalls: renderer.info.render.calls, errors: G.errors.slice() }),
+  runSelfTests: () => {
+    const checks = { gpu: !software, scene: board.root.children.length > 10, sim: !!G.sim && G.sim.phase !== undefined, solvable: !!solveFrom(new Sim(0), { limit: 20000 }), errors: !G.errors.length };
+    return { ok: Object.values(checks).every(Boolean), checks };
+  },
   solution: (gem = false) => { const r = G.sim && solveFrom(G.sim.clone(), { gem, limit: 400000 }); return r ? r.path : null; },
 };
 if (params.has('test') || params.has('debug')) Object.assign(hook, { start: (i) => startLevel(i), act: (a) => doAct(a), undo, hint, reset: () => { G.progress = {}; store.set('progress', {}); } });
 window.__omGame = Object.freeze(hook);
-titleMenu();
+if (G.autoplay) startLevel(0); else titleMenu();
 requestAnimationFrame(frame);
