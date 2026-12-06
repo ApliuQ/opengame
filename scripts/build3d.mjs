@@ -22,7 +22,7 @@ for (const id of games) {
 <body><canvas id="game"></canvas><div id="ui"></div><script type="module" src="game.js"></script></body></html>`;
   fs.writeFileSync(path.join(dest, 'index.html'), html);
   const font = path.join(ROOT, 'games3d', 'font.woff2');
-  if (fs.existsSync(font)) fs.copyFileSync(font, path.join(dest, 'font.woff2'));
+  if (css.includes('font.woff2') && fs.existsSync(font)) fs.copyFileSync(font, path.join(dest, 'font.woff2'));
   if (fs.existsSync(path.join(dir, 'cover.png'))) fs.copyFileSync(path.join(dir, 'cover.png'), path.join(dest, 'cover.png'));
   const bytes = Object.values(r.metafile.outputs).reduce((a, o) => a + o.bytes, 0);
   out.push({ id, title: meta.title, bytes });
