@@ -187,7 +187,8 @@ export function createPlatform(options = {}) {
     }
     const msg = title + (typeof location !== 'undefined' ? ' ' + location.href : '');
     if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
-      return navigator.clipboard.writeText(msg).then(() => { p.toast('战绩已复制到剪贴板，去粘贴分享吧'); return true; }, () => { p.toast('当前浏览器不支持分享'); return false; });
+      // Copying is not a confirmed share, so it resolves false and share-gated rewards stay locked.
+      return navigator.clipboard.writeText(msg).then(() => { p.toast('战绩已复制到剪贴板，去粘贴分享吧'); return false; }, () => { p.toast('当前浏览器不支持分享'); return false; });
     }
     p.toast('当前浏览器不支持分享');
     return Promise.resolve(false);

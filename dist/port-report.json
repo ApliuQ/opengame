@@ -1,75 +1,75 @@
 {
-  "generatedAt": "2026-12-06T08:32:36.212Z",
+  "generatedAt": "2026-12-06T08:43:32.211Z",
   "passed": true,
   "failed": 0,
   "packages": {
     "fox-survivor": {
       "wechat": {
-        "bytes": 398233,
+        "bytes": 398538,
         "path": "dist/wechat/fox-survivor"
       },
       "douyin": {
-        "bytes": 398069,
+        "bytes": 398374,
         "path": "dist/douyin/fox-survivor"
       },
       "playable": {
-        "bytes": 516151,
+        "bytes": 516456,
         "path": "dist/playable/fox-survivor.html"
       }
     },
     "meow-merge": {
       "wechat": {
-        "bytes": 542520,
+        "bytes": 543033,
         "path": "dist/wechat/meow-merge"
       },
       "douyin": {
-        "bytes": 542356,
+        "bytes": 542869,
         "path": "dist/douyin/meow-merge"
       },
       "playable": {
-        "bytes": 710866,
+        "bytes": 711379,
         "path": "dist/playable/meow-merge.html"
       }
     },
     "panda-tiles": {
       "wechat": {
-        "bytes": 500927,
+        "bytes": 503199,
         "path": "dist/wechat/panda-tiles"
       },
       "douyin": {
-        "bytes": 500763,
+        "bytes": 503035,
         "path": "dist/douyin/panda-tiles"
       },
       "playable": {
-        "bytes": 656064,
+        "bytes": 658336,
         "path": "dist/playable/panda-tiles.html"
       }
     },
     "parking-jam": {
       "wechat": {
-        "bytes": 291999,
+        "bytes": 292302,
         "path": "dist/wechat/parking-jam"
       },
       "douyin": {
-        "bytes": 291835,
+        "bytes": 292138,
         "path": "dist/douyin/parking-jam"
       },
       "playable": {
-        "bytes": 377630,
+        "bytes": 377933,
         "path": "dist/playable/parking-jam.html"
       }
     },
     "penguin-jump": {
       "wechat": {
-        "bytes": 277266,
+        "bytes": 277569,
         "path": "dist/wechat/penguin-jump"
       },
       "douyin": {
-        "bytes": 277099,
+        "bytes": 277402,
         "path": "dist/douyin/penguin-jump"
       },
       "playable": {
-        "bytes": 357978,
+        "bytes": 358281,
         "path": "dist/playable/penguin-jump.html"
       }
     }
@@ -128,6 +128,12 @@
       "name": "boss can be re-engaged and killed after kiting",
       "ok": true,
       "detail": ""
+    },
+    {
+      "group": "fox-survivor",
+      "name": "normal run: full-HP boss is beatable without revive",
+      "ok": true,
+      "detail": "6/6 wins, times 225,273,236,235,184,280"
     },
     {
       "group": "penguin-jump",
@@ -409,7 +415,7 @@
       "group": "playable:meow-merge",
       "name": "单文件 ≤ 5MB",
       "ok": true,
-      "detail": "694 KB"
+      "detail": "695 KB"
     },
     {
       "group": "playable:meow-merge",
@@ -457,7 +463,7 @@
       "group": "wechat:panda-tiles",
       "name": "主包 ≤ 4MB",
       "ok": true,
-      "detail": "489 KB"
+      "detail": "491 KB"
     },
     {
       "group": "wechat:panda-tiles",
@@ -517,7 +523,7 @@
       "group": "douyin:panda-tiles",
       "name": "主包 ≤ 4MB",
       "ok": true,
-      "detail": "489 KB"
+      "detail": "491 KB"
     },
     {
       "group": "douyin:panda-tiles",
@@ -547,7 +553,7 @@
       "group": "playable:panda-tiles",
       "name": "单文件 ≤ 5MB",
       "ok": true,
-      "detail": "641 KB"
+      "detail": "643 KB"
     },
     {
       "group": "playable:panda-tiles",
@@ -836,6 +842,30 @@
       "name": "包含 CTA 接口",
       "ok": true,
       "detail": ""
+    },
+    {
+      "group": "panda-tiles",
+      "name": "level 2: shuffle stays solvable and hints clear the board",
+      "ok": true,
+      "detail": "steps=46"
+    },
+    {
+      "group": "panda-tiles",
+      "name": "level 9: shuffle stays solvable and hints clear the board",
+      "ok": true,
+      "detail": "steps=118"
+    },
+    {
+      "group": "panda-tiles",
+      "name": "level 12: shuffle stays solvable and hints clear the board",
+      "ok": true,
+      "detail": "steps=109"
+    },
+    {
+      "group": "panda-tiles",
+      "name": "level 9 daily: shuffle stays solvable and hints clear the board",
+      "ok": true,
+      "detail": "steps=130"
     }
   ]
 }

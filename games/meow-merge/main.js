@@ -88,6 +88,7 @@ const play = {
     this.rng = mulberry32(this.seed);
     this.queued = 0;
     app.result = null;
+    app.toasts.length = 0;
     this.top = app.safeTop;
     this.dangerY = this.top + 250;
     this.floor = Math.min(app.H - app.safeBottom - 150, this.dangerY + TRAY_DEPTH[this.diff]);
@@ -111,6 +112,15 @@ const play = {
     this.setState('play');
     app.platform.recordStart();
     app.audio.playMusic(SONG);
+  },
+  onResize(app) {
+    const floor = Math.min(app.H - app.safeBottom - 150, this.dangerY + TRAY_DEPTH[this.diff]);
+    const dy = floor - this.floor;
+    if (dy) {
+      for (const body of this.world.bodies) body.y += dy;
+      this.floor = this.world.floor = floor;
+    }
+    this.setState(this.state);
   },
   roll() {
     if (this.dropCount < 3) return this.dropCount % 2;

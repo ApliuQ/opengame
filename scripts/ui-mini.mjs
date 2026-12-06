@@ -11,7 +11,8 @@ const out = process.argv[3] || 'dist/ui-mini';
 fs.mkdirSync(out, { recursive: true });
 const browser = await puppeteer.launch({
   executablePath: process.env.CHROME || 'C:/devin/chrome/chrome-win64/chrome.exe', headless: process.env.HEADFUL ? false : 'new',
-  args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--user-data-dir=' + fs.mkdtempSync(path.join(os.tmpdir(), 'mini-ui-'))],
+  protocolTimeout: 120000,
+  args: [...(process.platform === 'win32' ? ['--use-angle=d3d11'] : []), '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--user-data-dir=' + fs.mkdtempSync(path.join(os.tmpdir(), 'mini-ui-'))],
 });
 await browser.defaultBrowserContext().overridePermissions(new URL(base).origin, ['clipboard-read', 'clipboard-write', 'clipboard-sanitized-write']);
 const page = await browser.newPage();
@@ -58,6 +59,18 @@ await ptr('pointerup', 680, 420, 2); await sleep(100);
 const y0 = (await st()).y; await sleep(600); const y1 = (await st()).y;
 check('fox: first finger keeps steering after a second finger lifts', y1 < y0 - 60, `y ${y0.toFixed(0)} -> ${y1.toFixed(0)}`);
 await ptr('pointerup', 360, 960, 1); await sleep(200);
+{
+  const pb = (await ui()).buttons.find((b) => b.label === 'Ⅱ' || /暂停/.test(String(b.label)));
+  await ptr('pointerdown', 260, 1100, 3); await sleep(80);
+  await ptr('pointermove', 400, 1100, 3); await sleep(200);
+  await ptr('pointerdown', pb.x + pb.w / 2, pb.y + pb.h / 2, 4); await sleep(120);
+  await ptr('pointerup', 400, 1100, 3); await sleep(80);
+  await ptr('pointerup', pb.x + pb.w / 2, pb.y + pb.h / 2, 4); await sleep(150);
+  const a = await st(); await sleep(700); const b = await st();
+  check('fox: releasing the stick finger while another finger holds pause leaves no ghost stick', Math.abs(b.x - a.x) < 3, `x ${a.x.toFixed(0)} -> ${b.x.toFixed(0)}`);
+  check('fox: the pause finger still pauses after the stick finger lifts first', a.state === 'pause', a.state);
+  await act({ type: 'resume' }); await sleep(200);
+}
 await page.keyboard.down('d'); await sleep(300);
 await setHidden(true); await sleep(150); s = await st();
 check('fox: hiding the tab pauses', s.state === 'pause');
@@ -126,11 +139,22 @@ await view(844, 390); await sleep(500);
 u = await ui(); check('panda: rotating mid-level keeps tray tools on screen', fits(u) && u.buttons.length >= 4, JSON.stringify(u.buttons.map((b) => [b.label, b.y + b.h])) + ' H=' + u.H);
 await shot('panda-1-rotated');
 await view(390, 844); await sleep(300);
+await act({ type: 'start', level: 1 }); await until((v) => v.state === 'play'); await sleep(200);
+await act({ type: 'solve', steps: 3 }); const c0 = await act({ type: 'counts' });
+await act({ type: 'tool', name: 'undo' }); const c1 = await act({ type: 'counts' });
+check('panda: undo restores a triple match', c0.tray === 0 && c1.remaining === c0.remaining + 1 && c1.tray === 2 && c1.tools.undo === c0.tools.undo - 1, JSON.stringify([c0, c1]));
+await act({ type: 'tool', name: 'undo' }); await sleep(300);
+await page.evaluate(() => window.dispatchEvent(new Event('blur'))); await sleep(3200);
+s = await st(); check('panda: losing focus during a rewarded ad stays paused after the reward', s.state === 'pause', s.state);
+await act({ type: 'resume' });
 await act({ type: 'pause' }); check('panda: music stops while paused', (await ui()).music === false); await act({ type: 'resume' });
-const today = await page.evaluate(() => Math.floor(Date.now() / 864e5));
+const today = await page.evaluate(() => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5));
+const dataOf = () => page.evaluate(() => { for (const k of Object.keys(localStorage)) if (k.includes('panda') && k.includes('data')) return JSON.parse(localStorage[k]); return {}; });
+const levelBefore = (await dataOf()).level || 1;
 for (let k = 0; k < 2; k++) { await act({ type: 'start', daily: true }); await until((v) => v.state === 'play'); await act({ type: 'solve' }); await until((v) => v.state !== 'play', 3000); }
 const wins = await page.evaluate(() => { for (const k of Object.keys(localStorage)) if (k.includes('panda') && k.includes('data')) return JSON.parse(localStorage[k]); return null; });
 check('panda: daily challenge counted once per day', wins && wins.dailyWins === 1 && wins.dailyDay === today, JSON.stringify(wins));
+check('panda: replaying the daily challenge leaves campaign progress unchanged', (wins.level || 1) === levelBefore, `level ${levelBefore} -> ${wins.level || 1}`);
 
 // ---------- Meow Merge ----------
 await view(390, 844);

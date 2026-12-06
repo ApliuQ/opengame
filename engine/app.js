@@ -51,10 +51,10 @@ export function createGame(def) {
   app.rewarded = (placement) => platform.showRewarded(placement);
 
   platform.on('toast', (m) => app.toast(m));
-  platform.on('mockAd', ({ placement, resolve }) => { app.mockAd = { t: 0, dur: 2.2, placement, resolve }; });
-  platform.on('hide', () => { app.hidden = true; if (app.scene && app.scene.onHide) app.scene.onHide(app); });
+  platform.on('mockAd', ({ placement, resolve }) => { app.mockAd = { t: 0, dur: 2.2, placement, resolve }; app.adBlurred = false; });
+  platform.on('hide', () => { app.hidden = true; if (app.mockAd) app.adBlurred = true; if (app.scene && app.scene.onHide) app.scene.onHide(app); });
   platform.on('show', () => { app.hidden = false; });
-  platform.on('blur', () => { if (app.scene && app.scene.onHide) app.scene.onHide(app); });
+  platform.on('blur', () => { if (app.mockAd) app.adBlurred = true; if (app.scene && app.scene.onHide) app.scene.onHide(app); });
   platform.on('resize', () => { if (app.scene && app.scene.onResize) app.scene.onResize(app); });
 
   platform.on('pointer', (e) => {
@@ -63,10 +63,11 @@ export function createGame(def) {
     const btns = (app.scene.buttons || []).concat(app.ctaBtn ? [app.ctaBtn] : []);
     if (e.type === 'down') {
       for (let i = btns.length - 1; i >= 0; i--) {
-        if (btns[i].hit(e.x, e.y)) { app.activeBtn = btns[i]; btns[i].pressed = true; audio.sfx.click(); return; }
+        if (btns[i].hit(e.x, e.y)) { app.activeBtn = btns[i]; app.activeBtnId = e.id; btns[i].pressed = true; audio.sfx.click(); return; }
       }
     }
-    if (app.activeBtn) {
+    // Only the finger that pressed a button drives it; other fingers keep reaching the scene (e.g. a joystick release).
+    if (app.activeBtn && (e.id === undefined || app.activeBtnId === undefined || e.id === app.activeBtnId)) {
       const b = app.activeBtn;
       if (e.type === 'move') { b.pressed = b.hit(e.x, e.y); return; }
       if (e.type === 'up') {
@@ -109,7 +110,11 @@ export function createGame(def) {
     for (let i = app.toasts.length - 1; i >= 0; i--) { app.toasts[i].t += dt; if (app.toasts[i].t > 2.2) app.toasts.splice(i, 1); }
     if (app.mockAd) {
       app.mockAd.t += dt;
-      if (app.mockAd.t >= app.mockAd.dur) { const r = app.mockAd.resolve; app.mockAd = null; audio.sfx.coin(); r(true); }
+      if (app.mockAd.t >= app.mockAd.dur) {
+        const r = app.mockAd.resolve; app.mockAd = null; audio.sfx.coin(); r(true);
+        // If focus was lost while the ad ran, pause again after the reward callback resumes the scene.
+        if (app.adBlurred) { app.adBlurred = false; setTimeout(() => { if (app.scene && app.scene.onHide) app.scene.onHide(app); }, 0); }
+      }
       return;
     }
     if (app.scene && app.scene.update) app.scene.update(dt, app);

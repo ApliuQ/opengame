@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import { generate as tilesGen, greedySolvable, verifySolution } from '../games/panda-tiles/board.js';
+import { generate as tilesGen, greedySolvable, verifySolution, solveMove, shuffleSolvable, freeTiles as tilesFree, insertSlot as tilesInsert, SLOTS as TILE_SLOTS } from '../games/panda-tiles/board.js';
 import { generate as parkGen, solvable } from '../games/parking-jam/board.js';
 import { World, DISHES, TRAY_DEPTH, mulberry32 } from '../games/meow-merge/world.js';
 import { Sim } from '../games/fox-survivor/sim.js';
@@ -110,6 +110,33 @@ const check = (group, name, ok, detail = '') => {
     s.advance(1 / 60, dl > 260 ? dx / dl : 0, dl > 260 ? dy / dl : 0);
   }
   check('fox-survivor', 'boss can be re-engaged and killed after kiting', s.bossDead);
+}
+{
+  // A kiting bot with default tuning, full boss HP, normal three-card level-ups and no revive must win.
+  const t = tuningOf('fox-survivor');
+  const PRI = ['multi', 'power', 'rate', 'orb', 'vital', 'pierce', 'bolt', 'speed', 'magnet'];
+  const runs = [1, 2, 3, 4, 5, 6].map((seed) => {
+    const s = new Sim(t, seed);
+    let a = 0;
+    for (let i = 0; i < 60 * 600 && s.hero.hp > 0 && !s.bossDead; i++) {
+      while (s.pendingLevels > 0) { s.pendingLevels--; const c = s.choices(3).sort((x, y) => PRI.indexOf(x.id) - PRI.indexOf(y.id))[0]; if (c) s.apply(c.id); }
+      const h = s.hero; let mx = 0, my = 0;
+      for (const e of s.enemies) {
+        if (e.dead) continue;
+        const dx = h.x - e.x, dy = h.y - e.y, d = Math.hypot(dx, dy) || 1, R = e.kind === 'boss' ? 520 : 260;
+        if (d < R) { const w = ((R - d) / R) * (e.kind === 'boss' ? 3 : 1); mx += (dx / d) * w; my += (dy / d) * w; }
+      }
+      let g = null, gd = 1e9;
+      for (const q of s.gems) { const d = Math.hypot(q.x - h.x, q.y - h.y); if (d < gd) { gd = d; g = q; } }
+      if (g && gd < 700) { mx += ((g.x - h.x) / gd) * 0.35; my += ((g.y - h.y) / gd) * 0.35; }
+      a += 0.4 / 60; mx += Math.cos(a) * 0.15; my += Math.sin(a) * 0.15;
+      const l = Math.hypot(mx, my); if (l > 1) { mx /= l; my /= l; }
+      s.advance(1 / 60, mx, my);
+    }
+    return { win: s.bossDead && s.hero.hp > 0, time: s.time };
+  });
+  const wins = runs.filter((r) => r.win).length;
+  check('fox-survivor', 'normal run: full-HP boss is beatable without revive', wins >= 5, `${wins}/6 wins, times ${runs.map((r) => r.time.toFixed(0)).join(',')}`);
 }
 {
   const t = tuningOf('penguin-jump');
@@ -244,6 +271,24 @@ for (const id of games) {
 }
 
 fs.mkdirSync(DIST, { recursive: true });
+{
+  // Panda Tiles: after a few picks and a shuffle, following the solver hint clears the level without overflow.
+  const rnd = mulberry32(99);
+  for (const [level, seed] of [[2], [9], [12], [9, 20400]]) {
+    const tiles = tilesGen(level, seed);
+    const tray = [], buffer = [];
+    for (let i = 0; i < 2; i++) { const f = tilesFree(tiles); const t = f[Math.floor(rnd() * f.length)]; t.gone = true; tilesInsert(tray, { type: t.type, src: t }); }
+    const shuffled = shuffleSolvable(tiles, tray, buffer, rnd);
+    let steps = 0, overflow = false;
+    for (let m = solveMove(tiles, tray, buffer); m && steps < 400; m = solveMove(tiles, tray, buffer), steps++) {
+      m.tile.gone = true;
+      tilesInsert(tray, { type: m.tile.type, src: m.tile });
+      if (tray.length >= TILE_SLOTS) { overflow = true; break; }
+    }
+    const clear = tiles.every((t) => t.gone) && !tray.length;
+    check('panda-tiles', `level ${level}${seed ? ' daily' : ''}: shuffle stays solvable and hints clear the board`, shuffled && clear && !overflow, `steps=${steps}`);
+  }
+}
 fs.writeFileSync(path.join(DIST, 'port-report.json'), JSON.stringify({ generatedAt: new Date().toISOString(), passed: failed === 0, failed, packages, results }, null, 2) + '\n');
 console.log(`\n${results.length - failed}/${results.length} 通过${failed ? '，失败 ' + failed : ''}。报告：dist/port-report.json`);
 process.exit(failed ? 1 : 0);
