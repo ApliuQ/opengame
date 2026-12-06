@@ -28,11 +28,13 @@ const gl = renderer.getContext();
 const dbg = gl.getExtension('WEBGL_debug_renderer_info');
 const GPU = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
 const software = /swiftshader|llvmpipe|software|basic render/i.test(GPU);
-const settings = Object.assign({ quality: software ? 'low' : 'high', sens: 1, invertY: false, master: 0.8, music: 0.55, sfx: 0.9, bloom: true, fps: false, shake: 1 }, store.get('settings', {}));
+const settings = Object.assign({ quality: software ? 'low' : 'high', sens: 1, invertY: false, master: 0.8, music: 0.55, sfx: 0.9, bloom: !software, fps: false, shake: 1 }, store.get('settings', {}));
 if (params.get('quality')) settings.quality = params.get('quality');
-renderer.setPixelRatio(Math.min(devicePixelRatio, settings.quality === 'ultra' ? 2 : settings.quality === 'low' ? 0.75 : 1.25));
+// Software renderers get half resolution and no shadows; dynamic resolution below keeps the frame budget elsewhere.
+const PR0 = software ? 0.4 : Math.min(devicePixelRatio, settings.quality === 'ultra' ? 2 : settings.quality === 'low' ? 0.75 : 1.25);
+renderer.setPixelRatio(PR0);
 renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled = !software; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.info.autoReset = false;
@@ -137,7 +139,8 @@ const camRay = new THREE.Raycaster();
 function updateCamera(dt) {
   const c = G.cam, p = G.sim.player, s = G.sim;
   const look = input.takeLook();
-  const lock = p.lock != null ? s.enemies.find((e) => e.id === p.lock && e.state !== 'dead') : null;
+  const lk = p.lock && typeof p.lock === 'object' ? p.lock : p.lock != null ? s.enemies.find((e) => e.id === p.lock) : null;
+  const lock = lk && lk.state !== 'dead' ? lk : null;
   if (lock) {
     const want = Math.atan2(lock.x - p.x, lock.z - p.z);
     let d = want - c.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
@@ -261,7 +264,8 @@ function handleEvents() {
       case 'rest': fx.gold(p.x, p.y + 1, p.z, 50); saveGame(); break;
       case 'upgrade': audio.play('pickup'); fx.gold(p.x, p.y + 1, p.z, 40); saveGame(); break;
       case 'gate': ui.banner('赤焰虎王', '火焰山 · 守关妖王', 3.5); audio.setMusic('boss'); audio.play('roar'); world.setGate(true); break;
-      case 'death': audio.play('death'); ui.banner('身死道消', ev.lost > 0 ? `于土地庙重生 · 遗失灵蕴 ${ev.lost}` : '于土地庙重生', 4); G.deadT = 0; audio.setMusic('silent'); break;
+      case 'reclaim': audio.play('pickup'); fx.gold(ev.x, ev.y + 1, ev.z, 60); ui.toast(`寻回灵蕴 +${ev.spirit}`); saveGame(); break;
+      case 'death': audio.play('death'); ui.banner('身死道消', ev.lost > 0 ? `于土地庙重生 · 灵蕴 ${ev.lost} 留在倒下处，回去可寻回` : '于土地庙重生', 4); G.deadT = 0; audio.setMusic('silent'); break;
       case 'respawn': G.cam.yaw = p.face; G.cam.pitch = 0.25; G.cam.tgt.set(p.x, p.y + 1.55, p.z); audio.setMusic('calm'); world.setGate(false); spawnActors(); saveGame(); break;
       case 'victory': audio.setMusic('silent'); audio.play('victory'); ui.banner('得胜', '赤焰虎王 · 已伏诛', 5); world.setGate(false); saveGame(); break;
     }
@@ -352,6 +356,7 @@ function victoryMenu() {
 
 // —— main loop ——
 const STEP = 1 / 60;
+const dyn = { k: 1, ema: 16, t: 0 };
 let last = performance.now(), acc = 0, time = 0, fpsT = 0, fpsN = 0;
 function bossTarget(s) {
   if (s.phase === 'boss') return s.boss;
@@ -382,8 +387,15 @@ function playFrame(dt) {
 }
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = Math.min(0.05, (now - last) / 1000); last = now; time += dt;
-  fpsT += dt; fpsN++; if (fpsT > 0.5) { G.fps = Math.round(fpsN / fpsT); fpsT = 0; fpsN = 0; if (settings.fps) ui.el.fps.textContent = `${G.fps} FPS · ${renderer.info.render.calls} draws · ${GPU}`; }
+  // Simulation follows the real clock (max 0.25 s per frame); visual smoothing uses a clamped step.
+  const real = Math.min(0.25, Math.max(0, (now - last) / 1000)), dt = Math.min(0.05, real); last = now; time += dt;
+  dyn.ema += (real * 1000 - dyn.ema) * 0.05; dyn.t += real;
+  if (dyn.t > 2 && G.mode !== 'pause') {
+    dyn.t = 0;
+    const k = dyn.ema > 21 ? Math.max(0.5, dyn.k - 0.15) : dyn.ema < 13 ? Math.min(1, dyn.k + 0.1) : dyn.k;
+    if (k !== dyn.k) { dyn.k = k; renderer.setPixelRatio(PR0 * k); composer.setPixelRatio(PR0 * k); }
+  }
+  fpsT += real; fpsN++; if (fpsT > 0.5) { G.fps = Math.round(fpsN / fpsT); fpsT = 0; fpsN = 0; if (settings.fps) ui.el.fps.textContent = `${G.fps} FPS · ${renderer.info.render.calls} draws · ${GPU}`; }
   renderer.info.reset();
   input.sample(dt);
   if (G.mode === 'gallery') { galleryFrame(dt); composer.render(); return; }
@@ -393,13 +405,14 @@ function frame(now) {
     world.update(dt, time, 0, groundY(0, -160), -160, camera.position);
     for (const f of world.fires) if (Math.random() < 0.5) fx.fire(f.x, f.y, f.z, f.s);
   } else {
-    if (G.mode === 'pause') ui.nav(input); else playFrame(dt);
+    if (G.mode === 'pause') ui.nav(input); else playFrame(real);
     const s = G.sim, p = s.player, rdt = G.mode === 'play' && !ui.cur ? dt * (G.slow > 0 ? 0.35 : 1) : 0;
     syncActors(rdt, time); syncObjects(rdt, time);
     const lock = updateCamera(dt);
     world.update(dt, time, p.x, p.y, p.z, camera.position);
     const b = bossTarget(s); ui.boss(b ? b.def.name : null, b ? b.hp : 0, b ? b.maxHp : 1);
     ui.hud({ hp: p.hp, maxHp: s.maxHp, st: p.st, maxSt: s.maxSt, mana: p.mana, maxMana: s.maxMana, focus: p.focus, gourd: p.gourd, maxGourd: s.save.gourdMax }, p.spellCd, s.save.spirit);
+    const dr = s.save.drop; if (dr && G.mode === 'play' && Math.random() < 0.35) fx.gold(dr.x, groundY(dr.x, dr.z) + 0.5 + Math.random(), dr.z, 3);
     if (lock) { const a = G.actors.get(lock.id); const h = lock.kind === 'tiger' ? 1.8 : 1.3 * (a ? a.rig.s : 1); const sc = toScreen(lock.x, lock.y + h, lock.z); ui.lockAt(sc.x, sc.y, sc.on); } else ui.lockAt(0, 0, false);
     const near = s.nearShrine && s.nearShrine();
     ui.prompt(G.mode === 'play' && !ui.cur ? (near && s.phase !== 'boss' && p.state !== 'dead' ? '[E] 土地庙 · 休整与修习' : (!input.locked && !G.auto && input.lastDevice === 'kbm' ? '点击画面以操控视角' : null)) : null);

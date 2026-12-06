@@ -62,6 +62,26 @@ for (const skill of [1, 0.6, 0.3]) {
   for (let i = 0; i < 60 * 60 && !died; i++) { s.step(DT, EMPTY_INPUT); if (s.player.state === 'dead') died = true; }
   check('idle player dies in boss arena', died);
 }
+// 4b. Spirit lost on death stays at the death site and is reclaimed by walking back to it
+{
+  const s = new Sim({ seed: 3 });
+  for (let i = 0; i < 30; i++) s.step(DT, EMPTY_INPUT);
+  s.save.spirit = 200; const dx = s.player.x, dz = s.player.z;
+  s.hitPlayer(9999, false, null);
+  const dropped = s.save.drop && s.save.drop.spirit === 100 && s.save.spirit === 100;
+  for (let i = 0; i < 60 * 5; i++) s.step(DT, EMPTY_INPUT);
+  s.player.x = dx; s.player.z = dz; s.step(DT, EMPTY_INPUT);
+  check('spirit drop reclaimed at death site', dropped && !s.save.drop && s.save.spirit === 200, `spirit=${s.save.spirit}`);
+}
+// 4c. Once the Tiger King arena seals, other enemies (e.g. an aggroed Chief) stay outside it
+{
+  const s = new Sim({ seed: 4 });
+  const chief = s.enemies.find((e) => e.kind === 'chief');
+  s.player.x = ARENA.x; s.player.z = ARENA.z; s.step(DT, EMPTY_INPUT);
+  chief.x = ARENA.x + 2; chief.z = ARENA.z + 2;
+  for (let i = 0; i < 30; i++) s.step(DT, EMPTY_INPUT);
+  check('sealed arena keeps the Chief out', s.gate && Math.hypot(chief.x - ARENA.x, chief.z - ARENA.z) >= ARENA.r, `d=${Math.hypot(chief.x - ARENA.x, chief.z - ARENA.z).toFixed(1)}`);
+}
 // 5. Cloud Racer: track geometry, race completion per difficulty, pickups and hazards
 {
   const { buildTrack } = await import('../games3d/cloud-racer/src/sim/track.js');
