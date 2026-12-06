@@ -24,7 +24,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPrefere
 const gl = renderer.getContext(), dbg = gl.getExtension('WEBGL_debug_renderer_info');
 const GPU = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
 const software = /swiftshader|llvmpipe|software|basic render/i.test(GPU);
-const settings = Object.assign({ quality: software ? 'low' : 'high', master: 0.8, music: 0.5, sfx: 0.9, bloom: true, fps: false, difficulty: 'normal', laps: 3 }, store.get('settings', {}));
+const settings = Object.assign({ quality: software ? 'low' : 'high', master: 0.8, music: 0.5, sfx: 0.9, bloom: true, fps: false, difficulty: 'normal', laps: 3, sens: 1 }, store.get('settings', {}));
 if (params.get('quality')) settings.quality = params.get('quality');
 renderer.setPixelRatio(Math.min(devicePixelRatio, settings.quality === 'ultra' ? 2 : settings.quality === 'low' ? 0.75 : 1.25));
 renderer.setSize(innerWidth, innerHeight);
@@ -54,7 +54,7 @@ applySettings();
 
 function playerInput() {
   const s = input.cur;
-  return { steer: s.mx, climb: s.my, boost: !!(s.sprint || s.dodge || s.light), brake: !!s.heavy };
+  return { steer: s.mx * settings.sens, climb: s.my * settings.sens, boost: !!(s.sprint || s.dodge || s.light), brake: !!s.heavy };
 }
 const m4 = new THREE.Matrix4(), vT = new THREE.Vector3(), vR = new THREE.Vector3(), vU = new THREE.Vector3(), vA = new THREE.Vector3(), vB = new THREE.Vector3();
 function placeRacers(race, dt, time) {
@@ -99,6 +99,7 @@ function handleEvents(race) {
 }
 function startRace(laps = settings.laps) {
   G.race = new Race({ seed: (Date.now() % 100000) | 0, track, laps, difficulty: settings.difficulty });
+  G.race.assisted = G.auto;
   G.driver = makeDriver(mulberry(G.race.seed)); G.bot = makeDriver(mulberry(7)); G.acc = 0; G.look = null;
   for (const m of world.meshes.values()) { m.visible = true; m.userData.back = 0; }
   G.mode = 'play'; ui.menu.close(); ui.showHud(true); audio.unlock();
@@ -114,6 +115,7 @@ function settingsMenu(back) {
     { label: '主音量', value: () => pct(settings.master), adjust: vol('master') },
     { label: '音乐', value: () => pct(settings.music), adjust: vol('music') },
     { label: '音效', value: () => pct(settings.sfx), adjust: vol('sfx') },
+    { label: '转向灵敏度', value: () => pct(settings.sens), adjust: (d) => { settings.sens = Math.round(Math.max(0.5, Math.min(1.5, settings.sens + d * 0.1)) * 10) / 10; applySettings(); } },
     { label: '泛光', value: () => (settings.bloom ? '开' : '关'), adjust: () => { settings.bloom = !settings.bloom; applySettings(); } },
     { label: '显示帧率', value: () => (settings.fps ? '开' : '关'), adjust: () => { settings.fps = !settings.fps; applySettings(); } },
     { label: '返回', act: back }] });
@@ -144,47 +146,53 @@ function pauseMenu() {
 function resume() { ui.menu.close(); G.mode = 'play'; }
 function resultsMenu() {
   const r = G.race, p = r.player; G.mode = 'results'; input.unlock(); ui.el.center.style.opacity = 0; ui.centerT = 0;
-  if (p.rank === 1 && (!G.best || p.finishT < G.best)) { G.best = p.finishT; store.set('best', G.best); }
+  if (p.rank === 1 && !r.assisted && (!G.best || p.finishT < G.best)) { G.best = p.finishT; store.set('best', G.best); }
   const rows = [...r.racers].sort((a, b) => a.rank - b.rank).map((x) => `<tr class="${x.isPlayer ? 'me' : ''}"><td>${x.rank}</td><td>${x.name}</td><td>${fmt(x.finishT)}</td><td>${x.best ? fmt(x.best) : '-'}</td></tr>`).join('');
   ui.menu.open({ title: p.rank === 1 ? '云海夺魁' : `第 ${p.rank} 名`, sub: `穿环 ${r.stats.rings} · 蟠桃 ${r.stats.peaches} · 撞石 ${r.stats.hits}`,
     html: `<table><tr><td>名次</td><td>选手</td><td>总用时</td><td>最快单圈</td></tr>${rows}</table>`, items: [{ label: '再来一局', act: () => startRace() }, { label: '返回标题', act: titleMenu }] });
 }
 
-input.onLockLost = () => { if (G.mode === 'play' && !G.auto && !ui.menu.cur) pauseMenu(); };
+const autoPause = () => { if (G.mode === 'play' && !G.auto && !ui.menu.cur) pauseMenu(); };
+input.onLockLost = autoPause;
+addEventListener('blur', autoPause);
+document.addEventListener('visibilitychange', () => { if (document.hidden) autoPause(); });
 let last = performance.now(), time = 0, fpsT = 0, fpsN = 0;
 function stepRace(race, inp, drv) { race.step(STEP, inp, drv); }
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = Math.min(0.05, (now - last) / 1000); last = now; time += dt;
+  // The simulation follows the real clock (up to 0.25 s per frame); visual smoothing uses a clamped step.
+  const real = Math.min(0.25, Math.max(0, (now - last) / 1000)), dt = Math.min(0.05, real); last = now; time += dt;
   fpsT += dt; fpsN++; if (fpsT > 0.5) { G.fps = Math.round(fpsN / fpsT); fpsT = 0; fpsN = 0; if (settings.fps) ui.el.fps.textContent = `${G.fps} FPS · ${renderer.info.render.calls} draws · ${GPU}`; }
   renderer.info.reset();
   input.sample(dt);
   let race = G.race;
   if (G.mode === 'title') {
     ui.menu.nav(input); race = G.demo;
-    for (G.acc += dt; G.acc >= STEP; G.acc -= STEP) stepRace(race, G.demoDrv(race, race.player), G.demoDrv);
+    for (G.acc += real; G.acc >= STEP; G.acc -= STEP) stepRace(race, G.demoDrv(race, race.player), G.demoDrv);
   } else if (G.mode === 'play') {
     if (input.pressed('pause')) pauseMenu();
     else {
       if (!G.auto && !input.locked && input.cur.light) input.lock();
-      for (G.acc += dt; G.acc >= STEP; G.acc -= STEP) {
+      for (G.acc += real; G.acc >= STEP; G.acc -= STEP) {
         stepRace(race, G.auto ? G.bot(race, race.player) : playerInput(), G.driver); handleEvents(race);
         if (G.mode !== 'play') break;
       }
     }
   } else if (G.mode === 'results' && race && race.phase !== 'results') {
-    for (G.acc += dt; G.acc >= STEP; G.acc -= STEP) { stepRace(race, EMPTY, G.driver); }
+    for (G.acc += real; G.acc >= STEP; G.acc -= STEP) { stepRace(race, EMPTY, G.driver); }
     ui.menu.nav(input);
   } else ui.menu.nav(input);
-  if (G.mode === 'results' && race && race.phase === 'results') ui.menu.nav(input);
   if (race) {
     placeRacers(race, dt, time); updateCamera(race, dt);
     if (G.mode !== 'title') ui.update(dt, race);
     const p = race.player;
-    if (p.v > 50 && Math.random() < (p.boosting ? 1 : 0.4)) for (let i = 0; i < (p.boosting ? 3 : 1); i++) {
-      const w = track.world(p.s + 14 + Math.random() * 20, p.x + (Math.random() - 0.5) * 16, p.y + (Math.random() - 0.5) * 10), f = track.frame(p.s);
-      fx.spawn(w[0], w[1], w[2], -f.t[0] * 60, -f.t[1] * 60, -f.t[2] * 60, 0.35, 0.12, 0xffffff, 0, 0);
+    // Speed lines stay outside the flight corridor and are tinted so bloom does not wash out the next ring.
+    if (p.v > 50 && Math.random() < (p.boosting ? 0.8 : 0.4)) for (let i = 0; i < (p.boosting ? 2 : 1); i++) {
+      const a = Math.random() * Math.PI * 2, rr = 7 + Math.random() * 6;
+      const w = track.world(p.s + 14 + Math.random() * 20, p.x + Math.cos(a) * rr, p.y + Math.sin(a) * rr * 0.6), f = track.frame(p.s);
+      fx.spawn(w[0], w[1], w[2], -f.t[0] * 60, -f.t[1] * 60, -f.t[2] * 60, 0.3, 0.08, 0x8fc4e8, 0, 0);
     }
+    bloom.strength += ((p.boosting ? 0.16 : 0.3) - bloom.strength) * Math.min(1, dt * 4);
     audio.engine(p.v, p.boosting, G.mode === 'play' || G.mode === 'title');
   }
   audio.setMusic(G.mode === 'play' && race && race.phase === 'race' ? 'boss' : 'calm'); audio.update();
@@ -192,11 +200,14 @@ function frame(now) {
   composer.render(); G.frames++;
 }
 
-window.__omGame = {
+// Mutating automation is only exposed in the desktop build and on ?test / ?debug pages.
+const testMode = !!window.desktop || params.has('test') || params.has('debug');
+const omGame = {
   tuning: { CFG, RIVALS },
-  getState() { return Object.assign({ mode: G.mode, menu: ui.menu.cur ? ui.menu.cur.title : null, auto: G.auto, gpu: GPU, software, quality: settings.quality }, G.race && G.mode !== 'title' ? G.race.summary() : {}); },
+  getState() { return Object.assign({ mode: G.mode, menu: ui.menu.cur ? ui.menu.cur.title : null, sel: ui.menu.cur ? ui.menu.sel : null, auto: G.auto, gpu: GPU, software, quality: settings.quality }, G.race && G.mode !== 'title' ? G.race.summary() : {}); },
   getStats() { const r = renderer.info.render; return { fps: G.fps, frames: G.frames, drawCalls: r.calls, triangles: r.triangles, gpu: GPU, software, errors: G.errors.slice(-5) }; },
   sendAction(a = {}) {
+    if (!testMode) return { ok: false, error: 'test mode only: open the page with ?test' };
     switch (a.type) {
       case 'start': startRace(a.laps); break;
       case 'autoplay': G.auto = a.on !== false; if (G.mode !== 'play' || a.laps) startRace(a.laps); if (a.skill) G.race.player.skill = a.skill; break;
@@ -222,6 +233,8 @@ window.__omGame = {
     return { ok: passed, passed, checks };
   }
 };
+if (!testMode) omGame.tuning = JSON.parse(JSON.stringify(omGame.tuning));
+Object.defineProperty(window, '__omGame', { value: Object.freeze(omGame), writable: false, configurable: false });
 titleMenu();
 if (G.auto) startRace();
 requestAnimationFrame(frame);
