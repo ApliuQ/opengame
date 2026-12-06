@@ -1,7 +1,7 @@
 // 游戏框架：资源加载、场景切换、主循环、按钮命中、Toast、模拟广告、存档、调参、OpenGame 测试钩子。
 import { createPlatform, ENV } from './platform.js';
 import { createAudio } from './audio.js';
-import { Button, Tweens, Particles, Floats, text, fillRR, rr } from './draw.js';
+import { Button, Tweens, Particles, Floats, text, fillRR, rr, FONT } from './draw.js';
 
 export function createGame(def) {
   const platform = createPlatform({
@@ -32,11 +32,22 @@ export function createGame(def) {
     app.scene = def.scenes[name];
     app.sceneName = name;
     app.activeBtn = null;
+    app.focusBtn = null;
     app.scene.buttons = app.scene.buttons || [];
     if (app.scene.enter) app.scene.enter(app, params);
     app.fade = 1;
   };
-  app.drawButtons = (ctx, list) => { for (const b of list || app.scene.buttons) b.draw(ctx, app.time); };
+  app.drawButtons = (ctx, list) => {
+    for (const b of list || app.scene.buttons) {
+      b.draw(ctx, app.time);
+      if (b === app.focusBtn && b.visible) {
+        ctx.save(); rr(ctx, b.x - 7, b.y - 7, b.w + 14, b.h + 20, b.r + 7);
+        ctx.lineWidth = 6; ctx.strokeStyle = '#ffd166'; ctx.stroke(); ctx.restore();
+      }
+    }
+  };
+  // Keyboard focus for canvas buttons: Tab / Shift+Tab cycles, Enter / Space activates the focused button.
+  const focusables = () => (app.scene.buttons || []).filter((b) => b.visible && b.enabled && b.onTap);
   app.rewarded = (placement) => platform.showRewarded(placement);
 
   platform.on('toast', (m) => app.toast(m));
@@ -71,6 +82,14 @@ export function createGame(def) {
   platform.on('key', (e) => {
     audio.unlock();
     if (app.mockAd || !app.scene) return;
+    if (e.type === 'down' && e.key === 'Tab') {
+      const list = focusables();
+      if (list.length) { const i = list.indexOf(app.focusBtn); app.focusBtn = list[i < 0 ? (e.shift ? list.length - 1 : 0) : (i + (e.shift ? -1 : 1) + list.length) % list.length]; }
+      return;
+    }
+    if (e.type === 'down' && !e.repeat && (e.key === 'Enter' || e.key === ' ') && app.focusBtn && focusables().includes(app.focusBtn)) {
+      audio.sfx.click(); app.focusBtn.onTap(); return;
+    }
     if (app.scene.key && app.scene.key(e, app)) return;
     if (e.type === 'down' && !e.repeat && (e.key === 'Enter' || e.key === ' ')) {
       const b = (app.scene.buttons || []).slice().reverse().find((x) => x.primary && x.visible && x.enabled);
@@ -115,10 +134,11 @@ export function createGame(def) {
     for (const t of app.toasts) {
       const a = Math.min(1, t.t * 6, (2.2 - t.t) * 3);
       ctx.globalAlpha = a;
-      ctx.font = `bold 30px sans-serif`;
-      const w = Math.min(640, ctx.measureText(t.msg).width + 70);
-      fillRR(ctx, W / 2 - w / 2, y - 34, w, 68, 34, 'rgba(20,16,32,0.82)');
-      text(ctx, t.msg, W / 2, y, 30, '#fff');
+      ctx.font = `bold 30px ${FONT}`;
+      const tw = ctx.measureText(t.msg).width, size = tw > 580 ? Math.max(18, Math.floor((30 * 580) / tw)) : 30;
+      const w = Math.min(660, (tw * size) / 30 + 70);
+      fillRR(ctx, W / 2 - w / 2, y - 34, w, 68, 34, 'rgba(20,16,32,0.86)');
+      text(ctx, t.msg, W / 2, y, size, '#fff');
       y += 84;
     }
     ctx.globalAlpha = 1;
@@ -165,6 +185,8 @@ export function createGame(def) {
     const target = isWeb ? window : typeof GameGlobal !== 'undefined' && GameGlobal.__OG_MOCK__ ? GameGlobal : null;
     if (!target) return;
     const hook = def.hook || {};
+    // Mutating automation (sendAction, tuning.set) is only installed in mini-game mock tests or Web pages opened with ?test / ?debug.
+    const testMode = !isWeb || /[?&](test|debug)(=|&|$)/.test(window.location.search);
     const omHook = {
       getState() {
         const s = (hook.state && hook.state(app)) || {};
@@ -180,7 +202,8 @@ export function createGame(def) {
       getStats() {
         return { fps: Math.round(app.fps), drawCalls: 0, triangles: 0, entities: app.entities + app.particles.list.length, tick: app.tick, audio: audio.getStats() };
       },
-      sendAction(a) {
+      sendAction: testMode ? undefined : () => ({ ok: false, error: 'test mode only: open the page with ?test' }),
+      _sendAction(a) {
         if (!a || typeof a !== 'object') return { ok: false, error: 'action must be an object' };
         if (a.type === 'scene' && def.scenes[a.name]) { app.go(a.name, a.params || {}); return { ok: true }; }
         return hook.action ? hook.action(a, app) : { ok: false, error: 'unsupported' };
@@ -195,12 +218,14 @@ export function createGame(def) {
         for (const r of results) r.passed = r.ok;
         return { ok: results.every((r) => r.ok), passed: results.every((r) => r.ok), checks: results };
       },
-      ui: () => ({ H: app.H, scene: app.sceneName, toasts: app.toasts.map((t) => t.msg), music: app.audio.musicPlaying ? app.audio.musicPlaying() : null, buttons: ((app.scene && app.scene.buttons) || []).filter((b) => b.visible).map((b) => ({ label: b.label, x: b.x, y: b.y, w: b.w, h: b.h, enabled: b.enabled })) }),
+      ui: () => ({ H: app.H, scene: app.sceneName, focus: app.focusBtn && app.focusBtn.visible ? app.focusBtn.label : null, toasts: app.toasts.map((t) => t.msg), music: app.audio.musicPlaying ? app.audio.musicPlaying() : null, buttons: ((app.scene && app.scene.buttons) || []).filter((b) => b.visible).map((b) => ({ label: b.label, x: b.x, y: b.y, w: b.w, h: b.h, enabled: b.enabled })) }),
       tuning: {
         get: () => Object.assign({}, app.tuning),
-        set: (id, value) => { if (id in app.tuning) { app.tuning[id] = value; if (def.onTune) def.onTune(app, id, value); return true; } return false; },
+        set: (id, value) => { if (!testMode) return false; if (id in app.tuning) { app.tuning[id] = value; if (def.onTune) def.onTune(app, id, value); return true; } return false; },
       },
     };
+    if (testMode) omHook.sendAction = omHook._sendAction;
+    delete omHook._sendAction;
     // Expose the automation hook read-only so page scripts cannot replace or patch it.
     try { Object.defineProperty(target, '__omGame', { value: Object.freeze(omHook), writable: false, configurable: true, enumerable: false }); } catch (e) { target.__omGame = omHook; }
     if (!isWeb || platform.playable) return;

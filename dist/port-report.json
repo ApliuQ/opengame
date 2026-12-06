@@ -1,75 +1,75 @@
 {
-  "generatedAt": "2026-12-05T17:03:28.998Z",
+  "generatedAt": "2026-12-06T08:32:36.212Z",
   "passed": true,
   "failed": 0,
   "packages": {
     "fox-survivor": {
       "wechat": {
-        "bytes": 397422,
+        "bytes": 398233,
         "path": "dist/wechat/fox-survivor"
       },
       "douyin": {
-        "bytes": 397258,
+        "bytes": 398069,
         "path": "dist/douyin/fox-survivor"
       },
       "playable": {
-        "bytes": 515340,
+        "bytes": 516151,
         "path": "dist/playable/fox-survivor.html"
       }
     },
     "meow-merge": {
       "wechat": {
-        "bytes": 541706,
+        "bytes": 542520,
         "path": "dist/wechat/meow-merge"
       },
       "douyin": {
-        "bytes": 541542,
+        "bytes": 542356,
         "path": "dist/douyin/meow-merge"
       },
       "playable": {
-        "bytes": 710052,
+        "bytes": 710866,
         "path": "dist/playable/meow-merge.html"
       }
     },
     "panda-tiles": {
       "wechat": {
-        "bytes": 500113,
+        "bytes": 500927,
         "path": "dist/wechat/panda-tiles"
       },
       "douyin": {
-        "bytes": 499949,
+        "bytes": 500763,
         "path": "dist/douyin/panda-tiles"
       },
       "playable": {
-        "bytes": 655250,
+        "bytes": 656064,
         "path": "dist/playable/panda-tiles.html"
       }
     },
     "parking-jam": {
       "wechat": {
-        "bytes": 291154,
+        "bytes": 291999,
         "path": "dist/wechat/parking-jam"
       },
       "douyin": {
-        "bytes": 290990,
+        "bytes": 291835,
         "path": "dist/douyin/parking-jam"
       },
       "playable": {
-        "bytes": 376785,
+        "bytes": 377630,
         "path": "dist/playable/parking-jam.html"
       }
     },
     "penguin-jump": {
       "wechat": {
-        "bytes": 275638,
+        "bytes": 277266,
         "path": "dist/wechat/penguin-jump"
       },
       "douyin": {
-        "bytes": 275471,
+        "bytes": 277099,
         "path": "dist/douyin/penguin-jump"
       },
       "playable": {
-        "bytes": 356350,
+        "bytes": 357978,
         "path": "dist/playable/penguin-jump.html"
       }
     }
@@ -181,7 +181,7 @@
       "group": "wechat:fox-survivor",
       "name": "主包 ≤ 4MB",
       "ok": true,
-      "detail": "388 KB"
+      "detail": "389 KB"
     },
     {
       "group": "wechat:fox-survivor",
@@ -241,7 +241,7 @@
       "group": "douyin:fox-survivor",
       "name": "主包 ≤ 4MB",
       "ok": true,
-      "detail": "388 KB"
+      "detail": "389 KB"
     },
     {
       "group": "douyin:fox-survivor",
@@ -271,7 +271,7 @@
       "group": "playable:fox-survivor",
       "name": "单文件 ≤ 5MB",
       "ok": true,
-      "detail": "503 KB"
+      "detail": "504 KB"
     },
     {
       "group": "playable:fox-survivor",
@@ -319,7 +319,7 @@
       "group": "wechat:meow-merge",
       "name": "主包 ≤ 4MB",
       "ok": true,
-      "detail": "529 KB"
+      "detail": "530 KB"
     },
     {
       "group": "wechat:meow-merge",
@@ -379,7 +379,7 @@
       "group": "douyin:meow-merge",
       "name": "主包 ≤ 4MB",
       "ok": true,
-      "detail": "529 KB"
+      "detail": "530 KB"
     },
     {
       "group": "douyin:meow-merge",
@@ -409,7 +409,7 @@
       "group": "playable:meow-merge",
       "name": "单文件 ≤ 5MB",
       "ok": true,
-      "detail": "693 KB"
+      "detail": "694 KB"
     },
     {
       "group": "playable:meow-merge",
@@ -457,7 +457,7 @@
       "group": "wechat:panda-tiles",
       "name": "主包 ≤ 4MB",
       "ok": true,
-      "detail": "488 KB"
+      "detail": "489 KB"
     },
     {
       "group": "wechat:panda-tiles",
@@ -517,7 +517,7 @@
       "group": "douyin:panda-tiles",
       "name": "主包 ≤ 4MB",
       "ok": true,
-      "detail": "488 KB"
+      "detail": "489 KB"
     },
     {
       "group": "douyin:panda-tiles",
@@ -547,7 +547,7 @@
       "group": "playable:panda-tiles",
       "name": "单文件 ≤ 5MB",
       "ok": true,
-      "detail": "640 KB"
+      "detail": "641 KB"
     },
     {
       "group": "playable:panda-tiles",
@@ -595,7 +595,7 @@
       "group": "wechat:parking-jam",
       "name": "主包 ≤ 4MB",
       "ok": true,
-      "detail": "284 KB"
+      "detail": "285 KB"
     },
     {
       "group": "wechat:parking-jam",
@@ -655,7 +655,7 @@
       "group": "douyin:parking-jam",
       "name": "主包 ≤ 4MB",
       "ok": true,
-      "detail": "284 KB"
+      "detail": "285 KB"
     },
     {
       "group": "douyin:parking-jam",
@@ -685,7 +685,7 @@
       "group": "playable:parking-jam",
       "name": "单文件 ≤ 5MB",
       "ok": true,
-      "detail": "368 KB"
+      "detail": "369 KB"
     },
     {
       "group": "playable:parking-jam",
@@ -721,7 +721,7 @@
       "group": "wechat:penguin-jump",
       "name": "运行时自检",
       "ok": true,
-      "detail": "5 项通过"
+      "detail": "8 项通过"
     },
     {
       "group": "wechat:penguin-jump",
@@ -733,7 +733,7 @@
       "group": "wechat:penguin-jump",
       "name": "主包 ≤ 4MB",
       "ok": true,
-      "detail": "269 KB"
+      "detail": "271 KB"
     },
     {
       "group": "wechat:penguin-jump",
@@ -781,7 +781,7 @@
       "group": "douyin:penguin-jump",
       "name": "运行时自检",
       "ok": true,
-      "detail": "5 项通过"
+      "detail": "8 项通过"
     },
     {
       "group": "douyin:penguin-jump",
@@ -793,7 +793,7 @@
       "group": "douyin:penguin-jump",
       "name": "主包 ≤ 4MB",
       "ok": true,
-      "detail": "269 KB"
+      "detail": "271 KB"
     },
     {
       "group": "douyin:penguin-jump",
@@ -823,7 +823,7 @@
       "group": "playable:penguin-jump",
       "name": "单文件 ≤ 5MB",
       "ok": true,
-      "detail": "348 KB"
+      "detail": "350 KB"
     },
     {
       "group": "playable:penguin-jump",

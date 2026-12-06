@@ -114,8 +114,8 @@ export function createPlatform(options = {}) {
     canvas.addEventListener('pointercancel', (e) => { p.emit('pointer', Object.assign({ type: 'up' }, toLogical(e))); });
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
     window.addEventListener('keydown', (e) => {
-      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Space'].includes(e.key)) e.preventDefault();
-      p.emit('key', { type: 'down', key: e.key, code: e.code, repeat: e.repeat });
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Space', 'Tab'].includes(e.key)) e.preventDefault();
+      p.emit('key', { type: 'down', key: e.key, code: e.code, repeat: e.repeat, shift: e.shiftKey });
     });
     window.addEventListener('keyup', (e) => p.emit('key', { type: 'up', key: e.key, code: e.code }));
     document.addEventListener('visibilitychange', () => p.emit(document.hidden ? 'hide' : 'show'));

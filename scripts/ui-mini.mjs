@@ -1,4 +1,4 @@
-// Mobile-viewport touch regression for the 2D mini games (Fox Survivor, Parking Jam, Panda Tiles):
+// Mobile-viewport touch regression for the 2D mini games (Fox Survivor, Parking Jam, Panda Tiles, Meow Merge, Penguin Jump):
 // multi-touch joystick ownership, focus-loss input reset, rotation/short-viewport layout, pause-safe timers,
 // share fallback, pause music, boss pointer and layer hit-testing.
 import fs from 'node:fs';
@@ -38,7 +38,7 @@ const tapAt = async (x, y) => { await ptr('pointerdown', x, y, 9); await sleep(6
 const tapBtn = async (label) => { const b = (await ui()).buttons.find((x) => String(x.label).includes(label)); if (!b) return false; await tapAt(b.x + b.w / 2, b.y + b.h / 2); return true; };
 const fits = (u) => u.buttons.every((b) => b.y >= 0 && b.y + b.h <= u.H + 1);
 const setHidden = (h) => page.evaluate((v) => { Object.defineProperty(document, 'hidden', { value: v, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }, h);
-const open = async (id) => { await page.goto(base + id + '/', { waitUntil: 'load' }); await page.evaluate(() => localStorage.clear()); await page.reload({ waitUntil: 'load' }); await page.waitForFunction(() => window.__omGame && window.__omGame.getState().scene === 'title', { timeout: 20000 }); await sleep(400); };
+const open = async (id) => { await page.goto(base + id + '/?test', { waitUntil: 'load' }); await page.evaluate(() => localStorage.clear()); await page.reload({ waitUntil: 'load' }); await page.waitForFunction(() => window.__omGame && window.__omGame.getState().scene === 'title', { timeout: 20000 }); await sleep(400); };
 
 // ---------- Fox Survivor ----------
 await view(390, 844);
@@ -102,7 +102,10 @@ for (let i = 0; i < 12; i++) { const v = await st(); if (v.hearts <= 0) break; a
 await act({ type: 'pause' }); await sleep(800); s = await st();
 const extra = await act({ type: 'tapFree' });
 check('parking: no moves allowed at 0 hearts', s.hearts <= 0 && !extra.ok, 'hearts=' + s.hearts);
-await act({ type: 'resume' }); s = await until((v) => v.state === 'revive', 2000);
+const leftZero = s.left;
+await act({ type: 'resume' }); await tapBtn('吊车'); const craned = await act({ type: 'tapFree' });
+check('parking: crane is disabled at 0 hearts', !craned.ok && (await st()).left === leftZero, `left ${leftZero} -> ${(await st()).left}`);
+s = await until((v) => v.state === 'revive', 2000);
 check('parking: 0 hearts leads to revive after resume', s.state === 'revive', s.state);
 await act({ type: 'start', level: 3 }); await until((v) => v.state === 'play');
 await view(390, 590); await sleep(400);
@@ -167,6 +170,26 @@ await act({ type: 'resume' }); await act({ type: 'fall' }); await until((v) => v
 await tapBtn('放弃'); await until((v) => v.state === 'over');
 await tapBtn('炫耀'); await sleep(400);
 u = await ui(); check('penguin: share gives feedback', u.toasts.some((t) => /复制|不支持/.test(t)), JSON.stringify(u.toasts));
+
+// Keyboard focus on canvas buttons: Tab cycles through the results buttons, Enter activates the focused one.
+const seen = new Set();
+for (let i = 0; i < 4; i++) { await page.keyboard.press('Tab'); await sleep(80); seen.add((await ui()).focus); }
+check('penguin: Tab cycles focus through result buttons', seen.size >= 3 && !seen.has(null), JSON.stringify([...seen]));
+for (let i = 0; i < 4 && !String((await ui()).focus).includes('首页'); i++) { await page.keyboard.press('Tab'); await sleep(80); }
+await page.keyboard.press('Enter'); s = await until((v) => v.state === 'title', 1500);
+check('penguin: Enter activates the focused button', s.state === 'title', s.state);
+// Opening hint stays readable for keyboard players for the first seconds of play.
+await view(390, 844); await act({ type: 'start' }); await until((v) => v.state === 'play'); await sleep(2500); await shot('penguin-1-opening-hint');
+// Pause card keeps every button inside it after rotating to landscape.
+await act({ type: 'pause' }); await view(844, 390); await sleep(500); u = await ui();
+const top = Math.min(...u.buttons.map((b) => b.y)), bot = Math.max(...u.buttons.map((b) => b.y + b.h));
+check('penguin: rotated pause menu fits inside its card', fits(u) && bot - top <= 470 && u.buttons.length === 4, `span ${top}-${bot} H=${u.H}`);
+await shot('penguin-2-pause-landscape');
+await view(390, 844);
+// Production pages (no ?test) expose only read-only automation.
+await page.goto(base + 'penguin-jump/', { waitUntil: 'load' }); await page.waitForFunction(() => window.__omGame && window.__omGame.getState().scene === 'title', { timeout: 20000 });
+const prod = await page.evaluate(() => ({ start: window.__omGame.sendAction({ type: 'start' }), tune: window.__omGame.tuning.set('gravity', 1), scene: window.__omGame.getState().scene }));
+check('penguin: production hook cannot change game state', !prod.start.ok && !prod.tune && prod.scene === 'title', JSON.stringify(prod));
 
 check('no console errors', errors.length === 0, errors.slice(0, 3).join(' | '));
 console.log(`Mini UI tests: ${pass} passed, ${fail} failed`);

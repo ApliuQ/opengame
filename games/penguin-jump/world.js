@@ -10,6 +10,7 @@ export class JumpWorld {
     this.seed = seed >>> 0 || 1;
     this.p = { x: W / 2, y: startY - 60, vx: 0, vy: -t.jumpVelocity, squash: 0, face: 1 };
     this.plats = [];
+    this.seen = {};
     this.fish = [];
     this.events = [];
     this.topY = startY;
@@ -35,6 +36,11 @@ export class JumpWorld {
       if (h > 150 && r < Math.min(0.12 + h / 8000, 0.3)) type = 'break';
       else if (h > 60 && r < 0.45) type = 'move';
       else if (r > 0.92) type = 'spring';
+      // Introduce each special ice early so every run meets them: spring by ~45 m, moving by ~60 m, fragile by ~130 m.
+      if (!this.seen.spring && h > 45) type = 'spring';
+      else if (!this.seen.move && h > 60) type = 'move';
+      else if (!this.seen.break && h > 130) type = 'break';
+      this.seen[type] = true;
       const x = PW / 2 + 10 + this.rnd() * (this.W - PW - 20);
       this.plats.push({ x, y: this.topY, type, vx: type === 'move' ? (this.rnd() < 0.5 ? -1 : 1) * (110 + Math.min(h / 8, 140)) : 0, broken: false });
       // 易碎冰旁边一定再放一块安全平台，保证可达

@@ -134,6 +134,7 @@ const play = {
     this.app.audio.sfx.click();
   },
   crane() {
+    if (this.hearts <= 0 || this.app.phase !== 'playing') return;
     if (this.cranes <= 0) {
       this.app.rewarded('crane').then((ok) => { if (ok) { this.cranes++; this.setState('play'); this.craneMode = true; this.app.toast('点击要吊走的车'); } });
       return;
@@ -144,7 +145,7 @@ const play = {
   tapCar(c) {
     const app = this.app;
     if (this.state !== 'play' || !c || c.out || c.anim) return false;
-    if (this.hearts <= 0 && !this.craneMode) return false;
+    if (this.hearts <= 0) return false;
     this.hintCar = null;
     if (this.craneMode) {
       this.craneMode = false;
