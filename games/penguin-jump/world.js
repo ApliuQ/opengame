@@ -1,6 +1,7 @@
 // 企鹅冲冲冲：跳跃物理与平台生成（纯逻辑）。坐标 y 向下为正，向上跳 y 变小。
 export const PW = 128;
 export const PH = 30;
+export const FIXED_DT = 1 / 60;
 
 export class JumpWorld {
   constructor(t, W, startY, seed = 1) {
@@ -9,6 +10,7 @@ export class JumpWorld {
     this.seed = seed >>> 0 || 1;
     this.p = { x: W / 2, y: startY - 60, vx: 0, vy: -t.jumpVelocity, squash: 0, face: 1 };
     this.plats = [];
+    this.seen = {};
     this.fish = [];
     this.events = [];
     this.topY = startY;
@@ -34,6 +36,11 @@ export class JumpWorld {
       if (h > 150 && r < Math.min(0.12 + h / 8000, 0.3)) type = 'break';
       else if (h > 60 && r < 0.45) type = 'move';
       else if (r > 0.92) type = 'spring';
+      // Introduce each special ice early so every run meets them: spring by ~45 m, moving by ~60 m, fragile by ~130 m.
+      if (!this.seen.spring && h > 45) type = 'spring';
+      else if (!this.seen.move && h > 60) type = 'move';
+      else if (!this.seen.break && h > 130) type = 'break';
+      this.seen[type] = true;
       const x = PW / 2 + 10 + this.rnd() * (this.W - PW - 20);
       this.plats.push({ x, y: this.topY, type, vx: type === 'move' ? (this.rnd() < 0.5 ? -1 : 1) * (110 + Math.min(h / 8, 140)) : 0, broken: false });
       // 易碎冰旁边一定再放一块安全平台，保证可达
@@ -43,6 +50,11 @@ export class JumpWorld {
       }
       if (this.rnd() < 0.3) this.fish.push({ x: 40 + this.rnd() * (this.W - 80), y: this.topY - 70 - this.rnd() * 40, got: false });
     }
+  }
+  // Fixed 60 Hz stepping so jump height does not depend on the display refresh rate.
+  advance(dt, dir) {
+    this.acc = Math.min(0.25, (this.acc || 0) + dt);
+    while (this.acc >= FIXED_DT - 1e-9) { this.acc -= FIXED_DT; this.step(FIXED_DT, dir); }
   }
   step(dt, dir) {
     const p = this.p;
@@ -55,8 +67,8 @@ export class JumpWorld {
     else p.vy += t.gravity * dt;
     p.x += p.vx * dt;
     p.y += p.vy * dt;
-    if (p.x < -30) p.x += this.W + 60;
-    if (p.x > this.W + 30) p.x -= this.W + 60;
+    if (p.x < 0) p.x += this.W;
+    if (p.x >= this.W) p.x -= this.W;
     p.squash = Math.max(0, p.squash - dt * 4);
     for (const pl of this.plats) {
       if (pl.type === 'move') { pl.x += pl.vx * dt; if (pl.x < PW / 2 || pl.x > this.W - PW / 2) { pl.vx = -pl.vx; pl.x = Math.max(PW / 2, Math.min(this.W - PW / 2, pl.x)); } }

@@ -64,6 +64,8 @@ const title = {
     }
     sprite(ctx, app.images.hero, W / 2, H * 0.43 + Math.sin(t * 4) * 6, 220);
     text(ctx, `最佳存活 ${Math.floor(app.data.bestTime || 0)} 秒　击败 Boss ${app.data.wins || 0} 次`, W / 2, H * 0.63, 30, '#fff', { stroke: '#000', strokeW: 7 });
+    const y0 = Math.min(H * 0.7, H - 250);
+    this.buttons[0].y = y0; this.buttons[1].y = y0 + 138;
     app.drawButtons(ctx);
   },
 };
@@ -81,14 +83,20 @@ const play = {
     this.bossWarn = 0;
     this.hurtFlash = 0;
     this.lastShotSfx = 0;
+    this.winT = 0;
+    this.chestBonus = 0;
     this.setState('play');
     app.platform.recordStart();
     app.audio.playMusic(SONG);
   },
   setState(s) {
     const app = this.app;
+    const prev = this.state;
     this.state = s;
     const H = app.H;
+    if (s !== 'play') this.keys = {};
+    if (s === 'pause') app.audio.stopMusic();
+    else if (prev === 'pause' && s === 'play') app.audio.playMusic(SONG);
     const B = (o) => app.button(o);
     this.joy = null;
     if (s === 'play') {
@@ -97,6 +105,7 @@ const play = {
       this.choices = this.sim.choices(3);
       this.buttons = this.choices.map((u, i) => B({ x: 80, y: H * 0.3 + i * 170, w: 560, h: 140, label: '', color: UPG_COLOR[u.id], onTap: () => this.pickUpgrade(i) }));
       this.buttons.push(B({ x: 200, y: H * 0.3 + 3 * 170 + 10, w: 320, h: 84, label: '刷新选项', size: 30, color: '#6c757d', ad: true, onTap: () => app.rewarded('reroll').then((ok) => ok && this.setState('levelup')) }));
+      if (this.chestBonus > 0) this.buttons.push(B({ x: 160, y: H * 0.3 + 3 * 170 + 110, w: 400, h: 84, label: '宝箱双倍：再选一次', size: 30, color: '#d4a017', ad: true, onTap: () => app.rewarded('chest').then((ok) => { if (!ok) return; this.chestBonus--; this.sim.pendingLevels++; app.toast('宝箱双倍！额外获得一次升级'); this.setState('levelup'); }) }));
     } else if (s === 'pause') {
       this.buttons = [
         B({ x: 180, y: H * 0.42, w: 360, h: 100, label: '继续', size: 40, color: '#ff7b00', primary: true, onTap: () => this.setState('play') }),
@@ -160,7 +169,8 @@ const play = {
     if (app.data.games % 2 === 0) app.platform.showInterstitial();
     this.setState('over');
   },
-  onHide() { if (this.state === 'play') this.setState('pause'); },
+  onHide() { this.keys = {}; this.joy = null; if (this.state === 'play') this.setState('pause'); },
+  onResize() { if (this.state === 'levelup') { const H = this.app.H; this.buttons.forEach((b, i) => { b.y = H * 0.3 + i * 170 + (i === 3 ? 10 : i === 4 ? 110 : 0); }); } else if (this.state !== 'play') this.setState(this.state); },
   key(e) {
     this.keys[e.key.toLowerCase()] = e.type === 'down';
     if (e.type === 'down' && this.state === 'levelup' && '123'.includes(e.key)) { this.pickUpgrade(Number(e.key) - 1); return true; }
@@ -169,8 +179,9 @@ const play = {
   },
   pointer(e) {
     if (this.state !== 'play') return;
-    if (e.type === 'down') this.joy = { ox: e.x, oy: e.y, x: e.x, y: e.y };
-    else if (e.type === 'move' && this.joy) {
+    if (e.type === 'down') { if (!this.joy) this.joy = { id: e.id, ox: e.x, oy: e.y, x: e.x, y: e.y }; return; }
+    if (!this.joy || e.id !== this.joy.id) return;
+    if (e.type === 'move') {
       const R = this.app.tuning.joystickRadius;
       const dx = e.x - this.joy.ox;
       const dy = e.y - this.joy.oy;
@@ -203,8 +214,9 @@ const play = {
     this.bossWarn = Math.max(0, this.bossWarn - dt);
     if (this.state !== 'play') return;
     const s = this.sim;
+    if (this.winT > 0 && (this.winT -= dt) <= 0) { this.finish(true); return; }
     const [mx, my] = this.input();
-    s.step(dt, mx, my);
+    s.advance(dt, mx, my);
     for (const ev of s.events.splice(0)) {
       if (ev.type === 'hit') { if (Math.random() < 0.35) app.floats.add(ev.x, ev.y - 30, String(ev.dmg), '#fff', 26, 0.5); }
       else if (ev.type === 'kill') {
@@ -219,11 +231,14 @@ const play = {
         app.audio.sfx.win();
         app.particles.burst(ev.x, ev.y, { count: 30, colors: ['#ffd700', '#fff'], shape: 'star', gravity: 0, speed: 600 });
         s.pendingLevels++;
+        this.chestBonus++;
+        app.toast('打开宝箱：获得一次升级');
       } else if (ev.type === 'boss') { this.bossWarn = 3; app.audio.sfx.charge(); app.shake(16 * app.tuning.shakeScale); }
-      else if (ev.type === 'bossDead') { app.shake(30 * app.tuning.shakeScale); setTimeout(() => this.state === 'play' && this.finish(true), 1200); }
+      else if (ev.type === 'bossDead') { app.shake(30 * app.tuning.shakeScale); this.winT = 1.2; }
+      else if (ev.type === 'bossReturn') { if (app.time - (this.bossReturnT || -9) > 4) { this.bossReturnT = app.time; app.toast('蘑菇王追上来了！'); } }
       else if (ev.type === 'dead') { app.audio.sfx.error(); if (this.revived) this.finish(false); else { app.phase = 'over'; this.setState('revive'); } return; }
     }
-    if (s.pendingLevels > 0 && this.state === 'play') this.setState('levelup');
+    if (s.pendingLevels > 0 && this.state === 'play' && !this.winT) this.setState('levelup');
     app.entities = s.enemies.length + s.shots.length + s.gems.length + 1;
   },
   draw(ctx, app) {
@@ -248,12 +263,14 @@ const play = {
       ctx.fillStyle = 'rgba(0,0,0,0.25)';
       ctx.beginPath(); ctx.ellipse(e.x, e.y + sz * 0.4, sz * 0.35, sz * 0.12, 0, 0, 7); ctx.fill();
       const bob = e.kind === 'bat' ? Math.sin(t * 14 + e.x) * 6 : Math.abs(Math.sin(t * 8 + e.y)) * -5;
-      sprite(ctx, app.images[e.kind], e.x, e.y + bob, sz, e.x < h.x ? 1 : -1, 0, 1);
+      sprite(ctx, app.images[e.kind], e.x, e.y + bob, sz, e.x < h.x ? 1 : -1, 0, e.kind !== 'boss' && Math.abs(e.x - h.x) < 70 && Math.abs(e.y - h.y) < 90 ? 0.5 : 1);
       if (e.flash > 0) { ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.arc(e.x, e.y + bob, e.r, 0, 7); ctx.fill(); }
       if (e.kind === 'boss') { fillRR(ctx, e.x - 110, e.y - sz * 0.62, 220, 16, 8, 'rgba(0,0,0,0.6)'); fillRR(ctx, e.x - 110, e.y - sz * 0.62, 220 * clamp(e.hp / e.maxHp, 0, 1), 16, 8, '#e63946'); }
     }
     ctx.fillStyle = 'rgba(0,0,0,0.3)';
     ctx.beginPath(); ctx.ellipse(h.x, h.y + 52, 40, 13, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = `rgba(255,224,138,${0.55 + Math.sin(t * 6) * 0.25})`; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.ellipse(h.x, h.y + 52, 54, 18, 0, 0, 7); ctx.stroke();
     const blink = h.inv > 0 && Math.floor(t * 20) % 2 === 0;
     sprite(ctx, app.images.hero, h.x, h.y + Math.sin(t * 10) * (this.joy || Object.values(this.keys).some(Boolean) ? 4 : 1.5), 130, -h.face, 0, blink ? 0.45 : 1);
     for (const sh of s.shots) {
@@ -294,6 +311,19 @@ const play = {
     fillRR(ctx, 130, top + 62, 150, 22, 11, 'rgba(0,0,0,0.55)');
     fillRR(ctx, 130, top + 62, 150 * clamp(h.hp / h.maxHp, 0, 1), 22, 11, h.hp / h.maxHp < 0.3 ? '#ff4d4d' : '#57cc99');
     text(ctx, Math.ceil(h.hp) + '/' + h.maxHp, 205, top + 73, 18, '#fff', { stroke: '#000', strokeW: 4 });
+    const boss = s.boss;
+    if (boss) {
+      fillRR(ctx, 160, top + 140, W - 320, 18, 9, 'rgba(0,0,0,0.6)');
+      fillRR(ctx, 160, top + 140, (W - 320) * clamp(boss.hp / boss.maxHp, 0, 1), 18, 9, '#e63946');
+      const bx = boss.x - h.x, by = boss.y - h.y;
+      if (Math.abs(bx) > W / 2 - 60 || Math.abs(by) > H / 2 - 60) {
+        const a = Math.atan2(by, bx), k = Math.min((W / 2 - 70) / Math.abs(Math.cos(a) || 1e-6), (H / 2 - 170) / Math.abs(Math.sin(a) || 1e-6));
+        const ax = W / 2 + Math.cos(a) * k, ay = H / 2 + Math.sin(a) * k;
+        ctx.save(); ctx.translate(ax, ay); ctx.rotate(a); ctx.fillStyle = '#ff3b3b'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(34, 0); ctx.lineTo(-18, -26); ctx.lineTo(-8, 0); ctx.lineTo(-18, 26); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore();
+        text(ctx, 'Boss', ax - Math.cos(a) * 58, ay - Math.sin(a) * 50, 24, '#fff', { stroke: '#600', strokeW: 6 });
+      }
+    }
     if (this.bossWarn > 0) {
       ctx.globalAlpha = Math.min(1, this.bossWarn);
       fillRR(ctx, 0, H * 0.32, W, 120, 0, 'rgba(120,0,0,0.6)');

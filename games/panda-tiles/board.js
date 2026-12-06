@@ -155,3 +155,52 @@ export function generate(level, seed = level * 7919 + 13) {
   }
   return assignSolvable(tiles, mulberry(seed ^ 0x5bd1e995));
 }
+
+// Depth-first search from the current position (board, tray, moved-out buffer). Returns the first move of a full
+// clear as { tile } or { buffer: index }, or null when none is found within the node budget.
+export function solveMove(tiles, tray, buffer = [], limit = 6000) {
+  const ts = tiles.filter((t) => !t.gone);
+  const idx = new Map(ts.map((t, i) => [t, i]));
+  const above = ts.map((t) => ts.filter((o) => o.layer > t.layer && Math.abs(o.x - t.x) < TW - 2 && Math.abs(o.y - t.y) < TH - 2).map((o) => idx.get(o)));
+  const gone = ts.map(() => false);
+  const used = buffer.map(() => false);
+  const cnt = {};
+  for (const e of tray) cnt[e.type] = (cnt[e.type] || 0) + 1;
+  let n = tray.length, left = ts.length + buffer.length, nodes = 0, first = null;
+  const seen = new Set();
+  const rec = (depth) => {
+    if (!left) return n === 0;
+    if (++nodes > limit) return false;
+    const key = gone.map(Number).join('') + used.map(Number).join('') + Object.keys(cnt).filter((k) => cnt[k]).sort().map((k) => k + ':' + cnt[k]).join(',');
+    if (seen.has(key)) return false;
+    seen.add(key);
+    const moves = [];
+    ts.forEach((t, i) => { if (!gone[i] && above[i].every((j) => gone[j])) moves.push({ i, type: t.type }); });
+    buffer.forEach((e, b) => { if (!used[b]) moves.push({ b, type: e.type }); });
+    const avail = {};
+    for (const m of moves) avail[m.type] = (avail[m.type] || 0) + 1;
+    moves.sort((a, b) => (cnt[b.type] || 0) - (cnt[a.type] || 0) || avail[b.type] - avail[a.type]);
+    for (const m of moves) {
+      const c = cnt[m.type] || 0;
+      if (c < 2 && n + 1 >= SLOTS) continue;
+      if (m.b === undefined) gone[m.i] = true; else used[m.b] = true;
+      cnt[m.type] = c === 2 ? 0 : c + 1; n += c === 2 ? -2 : 1; left--;
+      const ok = rec(depth + 1);
+      cnt[m.type] = c; n -= c === 2 ? -2 : 1; left++;
+      if (m.b === undefined) gone[m.i] = false; else used[m.b] = false;
+      if (ok) { if (!depth) first = m.b === undefined ? { tile: ts[m.i] } : { buffer: m.b }; return true; }
+    }
+    return false;
+  };
+  rec(0);
+  return first;
+}
+
+// Shuffle the remaining board types, preferring a layout the solver can still clear from the current tray.
+export function shuffleSolvable(tiles, tray, buffer = [], rnd = Math.random, tries = 30) {
+  for (let k = 0; k < tries; k++) {
+    shuffleTypes(tiles, rnd);
+    if (solveMove(tiles, tray, buffer, 3000)) return true;
+  }
+  return false;
+}

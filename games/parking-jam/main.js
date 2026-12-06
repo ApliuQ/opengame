@@ -48,6 +48,7 @@ const title = {
     text(ctx, '挪车大师', W / 2, H * 0.2, 112, '#fff', { stroke: '#e76f51', strokeW: 22 });
     text(ctx, '想清楚先挪哪一辆！', W / 2, H * 0.2 + 96, 38, '#ffe8a3', { stroke: '#1d3557', strokeW: 10 });
     text(ctx, `已通关 ${Math.max(0, (app.data.level || 1) - 1)} 关　星星 ${app.data.stars || 0}`, W / 2, H * 0.6, 32, '#fff', { stroke: '#000', strokeW: 7 });
+    { const y0 = Math.min(H * 0.7, H - 250); this.buttons[0].y = y0; this.buttons[1].y = y0 + 138; }
     app.drawButtons(ctx);
   },
 };
@@ -61,9 +62,8 @@ const play = {
     this.cars = generate(this.level);
     for (const c of this.cars) { c.off = 0; c.anim = null; c.wob = 0; }
     this.total = this.cars.length;
-    this.cell = Math.min(100, Math.floor((app.H - app.safeTop - app.safeBottom - 360) / ROWS));
-    this.ox = (app.W - COLS * this.cell) / 2;
-    this.oy = app.safeTop + 170;
+    this.timers = [];
+    this.layout();
     this.hearts = Math.round(app.tuning.hearts);
     this.bumps = 0;
     this.moves = 0;
@@ -71,13 +71,25 @@ const play = {
     this.craneMode = false;
     this.hintCar = null;
     this.revived = false;
-    this.setState('play');
+    this.setState(this.level === 1 && !app.data.tutorial ? 'tutorial' : 'play');
     app.platform.recordStart();
     app.audio.playMusic(SONG);
   },
+  layout() {
+    const app = this.app;
+    this.cell = Math.min(100, Math.floor((app.H - app.safeTop - app.safeBottom - 360) / ROWS));
+    this.ox = (app.W - COLS * this.cell) / 2;
+    this.oy = app.safeTop + 170;
+  },
+  onResize() { this.layout(); this.setState(this.state); },
+  // Game-time timers: cancelled by enter(); "play" timers only count down while unpaused.
+  later(delay, fn, playOnly = false) { this.timers.push({ t: delay, fn, playOnly }); },
   setState(s) {
     const app = this.app;
+    const prev = this.state;
     this.state = s;
+    if (s === 'pause') app.audio.stopMusic();
+    else if (prev === 'pause' && s === 'play') app.audio.playMusic(SONG);
     const H = app.H;
     const B = (o) => app.button(o);
     if (s === 'play') {
@@ -87,6 +99,8 @@ const play = {
         B({ x: 60, y, w: 290, h: 92, size: 30, color: '#2a9d8f', label: '提示', onTap: () => this.hint() }),
         B({ x: 370, y, w: 290, h: 92, size: 30, color: '#e76f51', label: `吊车 ${this.cranes || ''}`, ad: this.cranes <= 0, onTap: () => this.crane() }),
       ];
+    } else if (s === 'tutorial') {
+      this.buttons = [B({ x: 160, y: H * 0.66, w: 400, h: 104, label: '知道了，开始挪车', size: 36, color: '#f4a261', primary: true, pulse: true, onTap: () => { app.data.tutorial = true; app.persist(); this.setState('play'); } })];
     } else if (s === 'pause') {
       this.buttons = [
         B({ x: 180, y: H * 0.42, w: 360, h: 100, label: '继续', size: 40, color: '#f4a261', primary: true, onTap: () => this.setState('play') }),
@@ -120,6 +134,7 @@ const play = {
     this.app.audio.sfx.click();
   },
   crane() {
+    if (this.hearts <= 0 || this.app.phase !== 'playing') return;
     if (this.cranes <= 0) {
       this.app.rewarded('crane').then((ok) => { if (ok) { this.cranes++; this.setState('play'); this.craneMode = true; this.app.toast('点击要吊走的车'); } });
       return;
@@ -130,6 +145,7 @@ const play = {
   tapCar(c) {
     const app = this.app;
     if (this.state !== 'play' || !c || c.out || c.anim) return false;
+    if (this.hearts <= 0) return false;
     this.hintCar = null;
     if (this.craneMode) {
       this.craneMode = false;
@@ -152,18 +168,18 @@ const play = {
     } else {
       c.anim = { type: 'bump', t: 0, dist: p.dist };
       this.bumps++;
-      this.hearts--;
+      if (this.level === 1 && !app.data.bumpTip) { app.data.bumpTip = true; app.persist(); app.toast('撞车会扣 1 颗♥，这次不扣！先看车头箭头'); }
+      else this.hearts--;
       const b = p.blocker;
-      setTimeout(() => { b.wob = 0.35; app.audio.sfx.thud(); app.shake(8 * app.tuning.shakeScale); app.platform.vibrate(false); }, app.tuning.bumpTime * 500);
-      if (this.hearts <= 0) setTimeout(() => { if (this.state === 'play') { app.phase = 'over'; this.setState(this.revived ? 'over' : 'revive'); if (this.revived) this.lose(); } }, 500);
+      this.later(app.tuning.bumpTime * 0.5, () => { b.wob = 0.35; app.audio.sfx.thud(); app.shake(8 * app.tuning.shakeScale); app.platform.vibrate(false); });
+      if (this.hearts <= 0) this.later(0.5, () => { app.phase = 'over'; this.setState(this.revived ? 'over' : 'revive'); if (this.revived) this.lose(); }, true);
     }
     return true;
   },
   checkWin() {
     if (this.active().length) return;
     const app = this.app;
-    setTimeout(() => {
-      if (this.state !== 'play') return;
+    this.later(0.65, () => {
       this.stars = this.bumps === 0 ? 3 : this.bumps <= 2 ? 2 : 1;
       app.phase = 'over';
       app.result = 'win';
@@ -175,7 +191,7 @@ const play = {
       app.platform.recordStop();
       if (this.level % 2 === 0) app.platform.showInterstitial();
       this.setState('win');
-    }, 650);
+    }, true);
   },
   revive() { this.revived = true; this.hearts = 3; this.app.phase = 'playing'; this.app.audio.sfx.levelup(); this.setState('play'); },
   lose() { const app = this.app; app.phase = 'over'; app.result = 'lose'; app.audio.sfx.lose(); app.platform.recordStop(); this.setState('over'); },
@@ -193,6 +209,11 @@ const play = {
     if (c) this.tapCar(c);
   },
   update(dt, app) {
+    for (const tm of this.timers.slice()) {
+      if (tm.playOnly && this.state !== 'play') continue;
+      if ((tm.t -= dt) <= 0) { this.timers.splice(this.timers.indexOf(tm), 1); tm.fn(); }
+    }
+    if (this.state === 'pause') return;
     this.hintT = Math.max(0, (this.hintT || 0) - dt);
     if (this.hintT <= 0) this.hintCar = null;
     for (const c of this.cars) {
@@ -274,6 +295,11 @@ const play = {
     ctx.fillRect(0, 0, W, H);
     const panel = (y, hh) => fillRR(ctx, 90, y, 540, hh, 40, 'rgba(255,250,240,0.96)');
     if (this.state === 'pause') { panel(H * 0.28, H * 0.48); text(ctx, '暂停中', W / 2, H * 0.34, 54, '#1d3557'); }
+    else if (this.state === 'tutorial') {
+      panel(H * 0.2, H * 0.6);
+      text(ctx, '怎么玩', W / 2, H * 0.27, 54, '#e76f51');
+      ['点击车辆，它会沿白色箭头方向开走', '前方有车挡路就会撞车，扣 1 颗 ♥', '♥ 用完就失败，可看广告补充', '卡住了？点「提示」或用「吊车」吊走一辆'].forEach((l, i) => text(ctx, l, W / 2, H * 0.36 + i * 70, 28, '#1d3557', { weight: 'normal' }));
+    }
     else if (this.state === 'revive') {
       panel(H * 0.28, H * 0.48);
       text(ctx, '司机们不耐烦了！', W / 2, H * 0.34, 48, '#c0392b');
@@ -314,6 +340,7 @@ const game = createGame({
       if (a.type === 'start') { app.go('play', { level: a.level || app.data.level || 1 }); return { ok: true }; }
       if (app.sceneName !== 'play') return { ok: false, error: 'not playing' };
       const p = play;
+      if (a.type === 'dismissTutorial' || (p.state === 'tutorial' && a.type !== 'pause')) { if (p.state === 'tutorial') p.setState('play'); if (a.type === 'dismissTutorial') return { ok: true }; }
       const live = p.active();
       const occ = occupancy(live);
       if (a.type === 'tapFree') return { ok: p.tapCar(live.find((c) => !c.anim && probe(c, live, occ).free)) };

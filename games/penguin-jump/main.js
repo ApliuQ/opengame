@@ -81,6 +81,9 @@ const title = {
     drawFish(ctx, W / 2 - 200, H * 0.4, t);
     drawFish(ctx, W / 2 + 200, H * 0.33, t);
     text(ctx, `最高 ${app.data.best || 0} 米　小鱼干 ${app.data.fish || 0}`, W / 2, H * 0.62, 32, '#fff', { stroke: '#000', strokeW: 7 });
+    const y0 = Math.min(H * 0.7, H - app.safeBottom - 250);
+    this.buttons[0].y = y0;
+    this.buttons[1].y = y0 + 138;
     app.drawButtons(ctx);
   },
 };
@@ -97,6 +100,7 @@ const play = {
     this.keys = {};
     this.hold = null;
     this.revived = false;
+    this.playT = 0;
     this.setState('play');
     app.platform.recordStart();
     app.audio.playMusic(SONG);
@@ -109,10 +113,12 @@ const play = {
     this.hold = null;
     if (s === 'play') this.buttons = [B({ x: 24, y: app.safeTop - 4, w: 84, h: 76, r: 24, label: 'Ⅱ', size: 34, color: '#3a86ff', onTap: () => this.setState('pause') })];
     else if (s === 'pause') {
+      const py = this.pauseTop();
       this.buttons = [
-        B({ x: 180, y: H * 0.42, w: 360, h: 100, label: '继续', size: 40, color: '#3a86ff', primary: true, onTap: () => this.setState('play') }),
-        B({ x: 180, y: H * 0.42 + 130, w: 360, h: 90, label: '重新开始', size: 34, color: '#8338ec', onTap: () => app.go('play') }),
-        B({ x: 180, y: H * 0.42 + 250, w: 360, h: 90, label: '返回首页', size: 34, color: '#6c757d', onTap: () => app.go('title') }),
+        B({ x: 180, y: py + 150, w: 360, h: 100, label: '继续', size: 40, color: '#3a86ff', primary: true, onTap: () => this.setState('play') }),
+        B({ x: 180, y: py + 270, w: 360, h: 90, label: '重新开始', size: 34, color: '#8338ec', onTap: () => app.go('play') }),
+        B({ x: 180, y: py + 380, w: 360, h: 90, label: '返回首页', size: 34, color: '#6c757d', onTap: () => app.go('title') }),
+        B({ x: 180, y: py + 490, w: 360, h: 76, label: app.audio.isMuted() ? '声音：关' : '声音：开', size: 28, color: '#2a9d8f', onTap: () => { app.audio.setMuted(!app.audio.isMuted()); this.setState('pause'); } }),
       ];
     } else if (s === 'revive') {
       this.buttons = [
@@ -152,7 +158,10 @@ const play = {
     if (app.data.games % 2 === 0) app.platform.showInterstitial();
     this.setState('over');
   },
-  onHide() { if (this.state === 'play') this.setState('pause'); },
+  // The pause card is laid out from its own top edge so every button stays inside it at any logical height.
+  pauseTop() { return Math.max(this.app.safeTop + 100, Math.round(this.app.H / 2 - 320)); },
+  onResize() { if (this.state === 'pause' || this.state === 'revive' || this.state === 'over') this.setState(this.state); },
+  onHide() { this.keys = {}; this.hold = null; if (this.state === 'play') this.setState('pause'); },
   key(e) {
     this.keys[e.key.toLowerCase()] = e.type === 'down';
     if (e.type === 'down' && this.state === 'play' && (e.key === 'p' || e.key === 'Escape')) { this.setState('pause'); return true; }
@@ -165,13 +174,14 @@ const play = {
   },
   update(dt, app) {
     if (this.state !== 'play') return;
+    this.playT = (this.playT || 0) + dt;
     const k = this.keys;
     let dir = (k.arrowleft || k.a ? -1 : 0) + (k.arrowright || k.d ? 1 : 0);
     if (this.hold !== null) dir = this.hold;
     if (this.forceDir !== undefined && this.forceDir !== null) dir = this.forceDir;
     this.dir = dir;
     const w = this.w;
-    w.step(dt, dir);
+    w.advance(dt, dir);
     const target = w.p.y - app.H * 0.42;
     if (target < this.camY) this.camY = target;
     for (const ev of w.events.splice(0)) {
@@ -204,28 +214,35 @@ const play = {
     if (w.rocket > 0) {
       for (let i = 0; i < 3; i++) app.particles.burst(p.x + (Math.random() - 0.5) * 30, py + 60, { count: 1, colors: ['#ff9f1c', '#ffbe0b', '#ff006e'], speed: 200, angle: Math.PI / 2, spread: 0.6, gravity: 0, life: 0.4 });
     }
-    ctx.save();
-    ctx.translate(p.x, py + 65 - hh / 2);
-    ctx.scale(p.face, 1);
-    ctx.rotate(clamp(p.vx / 2400, -0.25, 0.25) * p.face);
-    if (im) ctx.drawImage(im, -ww / 2, -hh / 2, ww, hh); else { ctx.fillStyle = '#222'; ctx.fillRect(-30, -50, 60, 100); }
-    ctx.restore();
+    // Draw a wrapped copy near the side edges so the penguin is never cut in half.
+    for (const ox of [0, p.x < ww / 2 ? W : p.x > W - ww / 2 ? -W : null]) {
+      if (ox === null) continue;
+      ctx.save();
+      ctx.translate(p.x + ox, py + 65 - hh / 2);
+      ctx.scale(p.face, 1);
+      ctx.rotate(clamp(p.vx / 2400, -0.25, 0.25) * p.face);
+      if (im) ctx.drawImage(im, -ww / 2, -hh / 2, ww, hh); else { ctx.fillStyle = '#222'; ctx.fillRect(-30, -50, 60, 100); }
+      ctx.restore();
+    }
     app.particles.draw(ctx);
     app.floats.draw(ctx);
     const top = app.safeTop;
     text(ctx, w.maxH + ' 米', W / 2, top + 36, 60, '#fff', { stroke: '#1d4e89', strokeW: 13 });
     text(ctx, `最高 ${Math.max(app.data.best || 0, w.maxH)}　小鱼干 ${w.fishN}`, W / 2, top + 90, 26, '#fff', { stroke: '#000', strokeW: 6 });
-    if (this.state === 'play' && w.maxH < 15) {
-      ctx.globalAlpha = 0.5 + 0.3 * Math.sin(t * 5);
-      text(ctx, '◀ 按住左边', W * 0.25, H * 0.86, 32, '#fff', { stroke: '#000', strokeW: 6 });
-      text(ctx, '按住右边 ▶', W * 0.75, H * 0.86, 32, '#fff', { stroke: '#000', strokeW: 6 });
+    // Opening control hint: fully visible for the first 5 s of play (or until 15 m), then fades out over 1 s.
+    const hintA = this.state !== 'play' ? 0 : w.maxH < 15 ? 1 : Math.min(1, Math.max(0, 6 - this.playT));
+    if (hintA > 0) {
+      ctx.globalAlpha = hintA * (0.85 + 0.15 * Math.sin(t * 5));
+      text(ctx, '◀ 按住左边', W * 0.25, H * 0.84, 32, '#fff', { stroke: '#000', strokeW: 6 });
+      text(ctx, '按住右边 ▶', W * 0.75, H * 0.84, 32, '#fff', { stroke: '#000', strokeW: 6 });
+      text(ctx, '键盘：← → 或 A D 移动　P / Esc 暂停', W / 2, H * 0.84 + 52, 24, '#fff', { stroke: '#000', strokeW: 5, weight: 'normal' });
       ctx.globalAlpha = 1;
     }
     if (this.state === 'play') { app.drawButtons(ctx); return; }
     ctx.fillStyle = 'rgba(5,10,30,0.66)';
     ctx.fillRect(0, 0, W, H);
     const panel = (y, h) => fillRR(ctx, 90, y, 540, h, 40, 'rgba(245,250,255,0.96)');
-    if (this.state === 'pause') { panel(H * 0.28, H * 0.48); text(ctx, '暂停中', W / 2, H * 0.34, 54, '#1d4e89'); }
+    if (this.state === 'pause') { const py = this.pauseTop(); panel(py, 610); text(ctx, '暂停中', W / 2, py + 80, 54, '#1d4e89'); }
     else if (this.state === 'revive') {
       panel(H * 0.28, H * 0.48);
       text(ctx, '掉下去啦！', W / 2, H * 0.34, 54, '#c0392b');
@@ -283,6 +300,8 @@ const game = createGame({
         { name: 'bouncesOnStartPlatform', ok: bounced },
         { name: 'platformsReachable', ok: Math.max(...gaps) < reach * 0.9, detail: `maxGap=${Math.max(...gaps).toFixed(0)} reach=${reach.toFixed(0)}` },
         { name: 'penguinLoaded', ok: !!app.images.penguin },
+        // Special ice (moving, spring, fragile) must all appear within the first 300 m of normal generation for any seed.
+        ...[3, 7, 11].map((seed) => { const g = new JumpWorld(app.tuning, 720, 1000, seed); g.fill(1000 - 3000 * 10); const types = new Set(g.plats.map((p) => p.type)); return { name: 'specialIceByThreeHundredMeters#' + seed, ok: ['move', 'spring', 'break'].every((k) => types.has(k)), detail: [...types].join(',') }; }),
       ];
     },
   },

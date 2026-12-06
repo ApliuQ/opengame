@@ -1,11 +1,15 @@
 // 喵厨合成：竖屏物理掉落合成。拖动/点击投放点心，相同点心碰撞后合成更高级的点心。
 import { createGame } from '../../engine/app.js';
 import { text, fillRR, rr, img, coverImage, clamp, ease } from '../../engine/draw.js';
-import { World, DISHES, MAX_LEVEL } from './world.js';
+import { World, DISHES, MAX_LEVEL , TRAY_DEPTH, mulberry32 } from './world.js';
 import tuningFile from './tuning.json';
 
 const tuning = {};
 for (const v of tuningFile.values) tuning[v.id] = v.value;
+const BASE_TUNING = Object.assign({}, tuning);
+const PRESETS = tuningFile.presets || {};
+const DIFFS = ['chill', 'classic', 'hard'];
+const diffName = (app) => (PRESETS[app.data.diff || 'classic'] || {}).label || '经典';
 
 const assets = { bg: 'assets/bg.jpg', cat: 'assets/cat.png' };
 DISHES.forEach((_, i) => { assets['m' + String(i + 1).padStart(2, '0')] = 'assets/m' + String(i + 1).padStart(2, '0') + '.png'; });
@@ -38,7 +42,8 @@ const title = {
     this.buttons = [
       app.button({ x: 160, y: H * 0.70, w: 400, h: 110, label: '开始烹饪', size: 44, color: '#ff8c42', primary: true, pulse: true, onTap: () => app.go('play') }),
       app.button({ x: 160, y: H * 0.70 + 140, w: 190, h: 84, label: app.audio.isMuted() ? '声音:关' : '声音:开', size: 28, color: '#5bc0be', onTap: () => { app.audio.setMuted(!app.audio.isMuted()); this.buttons[1].label = app.audio.isMuted() ? '声音:关' : '声音:开'; } }),
-      app.button({ x: 370, y: H * 0.70 + 140, w: 190, h: 84, label: '分享', size: 28, color: '#9b5de5', onTap: () => app.platform.share().then((ok) => { if (!ok) app.toast('当前环境不支持分享'); }) }),
+      app.button({ x: 370, y: H * 0.70 + 140, w: 190, h: 84, label: '分享', size: 28, color: '#9b5de5', onTap: () => app.platform.share() }),
+      app.button({ x: 160, y: H * 0.70 + 244, w: 400, h: 76, label: '难度：' + diffName(app), size: 28, color: '#ef476f', onTap: () => { const i = DIFFS.indexOf(app.data.diff || 'classic'); app.data.diff = DIFFS[(i + 1) % DIFFS.length]; app.persist(); this.buttons[3].label = '难度：' + diffName(app); } }),
     ];
     app.audio.playMusic(SONG);
   },
@@ -68,18 +73,25 @@ const title = {
       drawDish(ctx, app, i, x, y, 24, 0, 1, i <= best ? 1 : 0.18);
     }
     text(ctx, `最高分 ${app.data.best || 0}　图鉴 ${best + 1}/${DISHES.length}`, W / 2, H * 0.58 - 26, 30, '#7a2e0e', { stroke: '#fff', strokeW: 8 });
+    { const y0 = Math.min(H * 0.7, H - 340); this.buttons[0].y = y0; this.buttons[1].y = this.buttons[2].y = y0 + 140; this.buttons[3].y = y0 + 244; }
     app.drawButtons(ctx);
   },
 };
 
 const play = {
-  enter(app) {
+  enter(app, params = {}) {
     this.app = app;
     app.phase = 'playing';
+    this.diff = DIFFS.includes(app.data.diff) ? app.data.diff : 'classic';
+    Object.assign(app.tuning, BASE_TUNING, (PRESETS[this.diff] || {}).values || {});
+    this.seed = params.seed !== undefined ? params.seed >>> 0 : (Math.random() * 2 ** 32) >>> 0;
+    this.rng = mulberry32(this.seed);
+    this.queued = 0;
     app.result = null;
+    app.toasts.length = 0;
     this.top = app.safeTop;
     this.dangerY = this.top + 250;
-    this.floor = app.H - app.safeBottom - 150;
+    this.floor = Math.min(app.H - app.safeBottom - 150, this.dangerY + TRAY_DEPTH[this.diff]);
     this.world = new World({ left: 40, right: 680, floor: this.floor, gravity: app.tuning.gravity, bounce: app.tuning.bounce });
     this.score = 0;
     this.combo = 0;
@@ -101,11 +113,20 @@ const play = {
     app.platform.recordStart();
     app.audio.playMusic(SONG);
   },
+  onResize(app) {
+    const floor = Math.min(app.H - app.safeBottom - 150, this.dangerY + TRAY_DEPTH[this.diff]);
+    const dy = floor - this.floor;
+    if (dy) {
+      for (const body of this.world.bodies) body.y += dy;
+      this.floor = this.world.floor = floor;
+    }
+    this.setState(this.state);
+  },
   roll() {
     if (this.dropCount < 3) return this.dropCount % 2;
     const m = Math.round(clamp(this.app.tuning.spawnMaxLevel, 1, 6));
     const w = [30, 26, 20, 14, 10, 6].slice(0, m);
-    let r = Math.random() * w.reduce((a, b) => a + b, 0);
+    let r = this.rng() * w.reduce((a, b) => a + b, 0);
     for (let i = 0; i < w.length; i++) { r -= w[i]; if (r <= 0) return i; }
     return 0;
   },
@@ -130,6 +151,8 @@ const play = {
         B({ x: 180, y: H * 0.42, w: 360, h: 100, label: '继续', size: 40, color: '#ff8c42', primary: true, onTap: () => this.setState('play') }),
         B({ x: 180, y: H * 0.42 + 130, w: 360, h: 90, label: '重新开始', size: 34, color: '#118ab2', onTap: () => app.go('play') }),
         B({ x: 180, y: H * 0.42 + 250, w: 360, h: 90, label: '返回首页', size: 34, color: '#8d6e63', onTap: () => app.go('title') }),
+        B({ x: 180, y: H * 0.42 + 360, w: 170, h: 76, label: app.audio.isMuted() ? '声音:关' : '声音:开', size: 26, color: '#5bc0be', onTap: () => { app.audio.setMuted(!app.audio.isMuted()); this.setState('pause'); } }),
+        B({ x: 370, y: H * 0.42 + 360, w: 170, h: 76, label: app.platform.load('vibrate', true) ? '震动:开' : '震动:关', size: 26, color: '#9b5de5', onTap: () => { app.platform.save('vibrate', !app.platform.load('vibrate', true)); this.setState('pause'); } }),
       ];
     } else if (s === 'revive') {
       this.buttons = [
@@ -160,10 +183,10 @@ const play = {
     this.tools[key]--;
     if (key === 'swap') {
       const old = this.cur;
-      for (let i = 0; i < 6 && this.cur === old; i++) this.cur = Math.floor(Math.random() * 4);
+      for (let i = 0; i < 6 && this.cur === old; i++) this.cur = Math.floor(this.rng() * 4);
       app.audio.sfx.whoosh();
     } else if (key === 'shake') {
-      for (const b of this.world.bodies) { b.vy -= 700 + Math.random() * 500; b.vx += (Math.random() - 0.5) * 900; }
+      for (const b of this.world.bodies) { b.vy -= 700 + this.rng() * 500; b.vx += (this.rng() - 0.5) * 900; }
       app.shake(18);
       app.audio.sfx.whoosh();
       app.platform.vibrate(true);
@@ -171,7 +194,8 @@ const play = {
     this.setState('play');
   },
   drop() {
-    if (this.state !== 'play' || this.cool > 0) return false;
+    if (this.state !== 'play') return false;
+    if (this.cool > 0) { this.queued = Math.min(2, this.queued + 1); return false; }
     const r = DISHES[this.cur].r;
     const x = clamp(this.dropX, 40 + r, 680 - r);
     this.world.add(this.cur, x, this.dropY, 260);
@@ -212,7 +236,8 @@ const play = {
   },
   onHide() { if (this.state === 'play') this.setState('pause'); },
   key(e) {
-    if (this.state !== 'play') return false;
+    if (this.state === 'pause' && e.type === 'down' && (e.key === 'p' || e.key === 'Escape')) { this.setState('play'); return true; }
+    if (this.state !== 'play') { this.keys = {}; return false; }
     if (e.type === 'down') this.keys[e.key] = true;
     if (e.type === 'up') this.keys[e.key] = false;
     if (e.type === 'down' && !e.repeat && (e.key === ' ' || e.key === 'ArrowDown' || e.key === 'Enter')) { this.drop(); return true; }
@@ -250,6 +275,7 @@ const play = {
     if (this.banner) { this.banner.t += dt; if (this.banner.t > 2.2) this.banner = null; }
     if (this.state !== 'play') return;
     this.cool -= dt;
+    if (this.cool <= 0 && this.queued > 0) { this.queued--; this.drop(); }
     this.comboT -= dt;
     if (this.comboT <= 0) this.combo = 0;
     if (this.keys.ArrowLeft || this.keys.a) this.dropX -= 760 * dt;
@@ -386,11 +412,11 @@ const game = createGame({
         score: inPlay ? p.score : 0, best: app.data.best || 0,
         bodies: inPlay ? p.world.bodies.length : 0, runMax: inPlay ? p.runMax : 0,
         cur: inPlay ? p.cur : null, next: inPlay ? p.next : null, state: inPlay ? p.state : app.sceneName,
-        tools: inPlay ? Object.assign({}, p.tools) : null,
+        tools: inPlay ? Object.assign({}, p.tools) : null, seed: inPlay ? p.seed : null, diff: inPlay ? p.diff : app.data.diff || 'classic', queued: inPlay ? p.queued : 0, drops: inPlay ? p.dropCount : 0,
       };
     },
     action(a, app) {
-      if (a.type === 'start') { app.go('play'); return { ok: true }; }
+      if (a.type === 'start') { if (a.diff) app.data.diff = a.diff; app.go('play', { seed: a.seed }); return { ok: true }; }
       if (app.sceneName !== 'play') return { ok: false, error: 'not playing' };
       const p = play;
       if (a.type === 'drop') { if (a.x !== undefined) p.dropX = a.x; p.cool = 0; return { ok: p.drop() }; }
