@@ -13,7 +13,13 @@ export const RIVALS = [
   { name: '嫦娥', color: 0xf0e0ff, power: 0.955, skill: 0.88 },
   { name: '东海龙王', color: 0x2ad0a0, power: 0.945, skill: 0.8 }
 ];
-export const DIFFICULTY = { easy: 0.92, normal: 0.97, hard: 1.0 };
+// Rival pace per difficulty, plus the rubber band: `ahead` caps how much rivals speed up when the player leads,
+// `behind` caps how much rivals that lead the player ease off.
+export const DIFFICULTY = {
+  easy: { power: 0.82, ahead: 0, behind: -0.1 },
+  normal: { power: 0.93, ahead: 0.03, behind: -0.05 },
+  hard: { power: 1.0, ahead: 0.06, behind: -0.02 }
+};
 export function mulberry(a) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 export const EMPTY = { steer: 0, climb: 0, boost: false, brake: false };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -40,7 +46,7 @@ export class Race {
     this.seed = o.seed ?? 1; this.rnd = mulberry(this.seed * 7919);
     this.track = o.track || buildTrack();
     this.laps = o.laps || CFG.laps;
-    this.diff = DIFFICULTY[o.difficulty || 'normal'];
+    this.diff = DIFFICULTY[o.difficulty] || DIFFICULTY.normal;
     Object.assign(this, placeItems(this.track, mulberry(1234)));
     this.time = 0; this.phase = 'countdown'; this.cd = CFG.countdown; this.events = []; this.doneT = 0;
     const grid = [[-5, 0], [5, 0], [-5, -9], [5, -9], [-5, -18], [5, -18]];
@@ -49,7 +55,7 @@ export class Race {
     const mk = (id, name, color, isPlayer, g, power, skill) => ({ id, name, color, isPlayer, s: g[1], x: g[0], y: 0, vx: 0, vy: 0, v: 0,
       boost: 30, boosting: false, stun: 0, wallT: 0, draft: 0, ii: 0, lapOff: 0, lap: 0, finished: false, finishT: 0, rank: 0, power, skill, best: 0, lapStart: 0, rings: 0, hits: 0 });
     this.racers.push(mk(0, '悟空', 0xffd23a, true, grid[o.gridPos ?? 5], 1, 1));
-    RIVALS.forEach((r, i) => this.racers.push(mk(i + 1, r.name, r.color, false, grid[order[i]], r.power * this.diff, r.skill)));
+    RIVALS.forEach((r, i) => this.racers.push(mk(i + 1, r.name, r.color, false, grid[order[i]], r.power * this.diff.power, r.skill)));
     this.player = this.racers[0];
     this.stats = { rings: 0, peaches: 0, hits: 0, boosts: 0, walls: 0 };
     this.rank();
@@ -81,7 +87,7 @@ export class Race {
     r.boosting = wantBoost;
     if (r.boosting) r.boost = Math.max(0, r.boost - CFG.boostDrain * dt);
     let target = CFG.base * r.power * (r.finished ? 0.75 : 1);
-    if (!r.isPlayer && !r.finished) { const gap = this.player.s - r.s; target *= 1 + clamp(gap / 900, -0.05, 0.06); }
+    if (!r.isPlayer && !r.finished) { const gap = this.player.s - r.s; target *= 1 + clamp(gap / 900, this.diff.behind, this.diff.ahead); }
     if (r.boosting) target += CFG.boostAdd;
     if (inp.brake) target = Math.min(target, CFG.brakeSpeed);
     if (r.draft > 0.4) target += CFG.draftAdd;

@@ -2,61 +2,16 @@
   {
     "id": "cloud-racer",
     "title": "筋斗云",
-    "bytes": 592885
-  },
-  {
-    "id": "fog-harbor",
-    "title": "雾港渔夫",
-    "bytes": 638274
+    "bytes": 593538
   },
   {
     "id": "heaven-havoc",
     "title": "大闹天宫",
-    "bytes": 631223
-  },
-  {
-    "id": "hex-hamlet",
-    "title": "六边小镇",
-    "bytes": 581022
-  },
-  {
-    "id": "last-outpost",
-    "title": "末日据点",
-    "bytes": 616719
-  },
-  {
-    "id": "neon-mahjong",
-    "title": "霓虹雀神",
-    "bytes": 611215
-  },
-  {
-    "id": "orbit-factory",
-    "title": "轨道工厂",
-    "bytes": 633833
-  },
-  {
-    "id": "pulse-rails",
-    "title": "律动星轨",
-    "bytes": 576221
-  },
-  {
-    "id": "shadow-heist",
-    "title": "暗影大盗",
-    "bytes": 582214
+    "bytes": 631080
   },
   {
     "id": "staff-legend",
     "title": "棍破山河",
-    "bytes": 648629
-  },
-  {
-    "id": "star-bastion",
-    "title": "星环堡垒",
-    "bytes": 621135
-  },
-  {
-    "id": "wonder-golf",
-    "title": "奇境高尔夫",
-    "bytes": 627490
+    "bytes": 649531
   }
 ]

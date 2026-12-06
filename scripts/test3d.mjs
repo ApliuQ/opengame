@@ -71,6 +71,26 @@ for (const skill of [1, 0.6, 0.3]) {
   for (let i = 0; i < 60 * 60 && !died; i++) { s.step(DT, EMPTY_INPUT); if (s.player.state === 'dead') died = true; }
   check('idle player dies in boss arena', died);
 }
+// 4b. Spirit lost on death stays at the death site and is reclaimed by walking back to it
+{
+  const s = new Sim({ seed: 3 });
+  for (let i = 0; i < 30; i++) s.step(DT, EMPTY_INPUT);
+  s.save.spirit = 200; const dx = s.player.x, dz = s.player.z;
+  s.hitPlayer(9999, false, null);
+  const dropped = s.save.drop && s.save.drop.spirit === 100 && s.save.spirit === 100;
+  for (let i = 0; i < 60 * 5; i++) s.step(DT, EMPTY_INPUT);
+  s.player.x = dx; s.player.z = dz; s.step(DT, EMPTY_INPUT);
+  check('spirit drop reclaimed at death site', dropped && !s.save.drop && s.save.spirit === 200, `spirit=${s.save.spirit}`);
+}
+// 4c. Once the Tiger King arena seals, other enemies (e.g. an aggroed Chief) stay outside it
+{
+  const s = new Sim({ seed: 4 });
+  const chief = s.enemies.find((e) => e.kind === 'chief');
+  s.player.x = ARENA.x; s.player.z = ARENA.z; s.step(DT, EMPTY_INPUT);
+  chief.x = ARENA.x + 2; chief.z = ARENA.z + 2;
+  for (let i = 0; i < 30; i++) s.step(DT, EMPTY_INPUT);
+  check('sealed arena keeps the Chief out', s.gate && Math.hypot(chief.x - ARENA.x, chief.z - ARENA.z) >= ARENA.r, `d=${Math.hypot(chief.x - ARENA.x, chief.z - ARENA.z).toFixed(1)}`);
+}
 // 5. Cloud Racer: track geometry, race completion per difficulty, pickups and hazards
 {
   const { buildTrack } = await import('../games3d/cloud-racer/src/sim/track.js');
@@ -93,6 +113,31 @@ for (const skill of [1, 0.6, 0.3]) {
     const { r, nan } = run(11, diff);
     check(`racer bot finishes 3 laps (${diff})`, r.phase === 'results' && r.player.finished && !nan && r.player.finishT > 90 && r.player.finishT < 260, `t=${r.player.finishT.toFixed(1)} rank=${r.player.rank} rings=${r.stats.rings} hits=${r.stats.hits}`);
   }
+  // Casual keyboard player: digital steering with a 0.25 s delay, chases 1 in 5 rings and dodges half of the rocks.
+  const casual = (seed, ringP, rockP) => {
+    const rnd = mul(seed + 31), seen = new Map(), q = [], dz = (v) => (v > 0.3 ? 1 : v < -0.3 ? -1 : 0);
+    return (race) => {
+      const p = race.player; let tx = Math.max(-9, Math.min(9, -track.curv(p.s + 40) * 260)), ty = 0, rock = null;
+      for (let k = 0, i = p.ii, off = p.lapOff; k < 10; k++) {
+        const it = race.items[i], ds = it.s + off - p.s; if (ds > 120) break;
+        const key = it.id + ':' + off; if (!seen.has(key)) seen.set(key, rnd());
+        if (ds > 0 && it.kind === 'ring' && seen.get(key) < ringP) { tx = it.x; ty = it.y; break; }
+        if (ds > 0 && ds < 50 && it.kind === 'rock' && seen.get(key) < rockP && Math.hypot(it.x - p.x, it.y - p.y) < it.r + 3) rock = it;
+        i++; if (i >= race.items.length) { i = 0; off += track.L; }
+      }
+      if (rock) tx = rock.x + (p.x >= rock.x ? 1 : -1) * (rock.r + 4);
+      const ff = (track.curv(p.s) * p.v * p.v * 0.12) / 46;
+      q.push({ steer: dz((tx - p.x) * 0.22 - p.vx * 0.09 + ff), climb: dz((ty - p.y) * 0.3 - p.vy * 0.08), boost: p.boost > 40, brake: false });
+      return q.length > 15 ? q.shift() : EMPTY;
+    };
+  };
+  const wins = (diff, mk) => [1, 2, 3, 4, 5, 6].filter((seed) => { const inp = mk(seed); return run(seed, diff, inp).r.player.rank === 1; }).length;
+  const easyCasual = wins('easy', (seed) => casual(seed, 0.2, 0.5));
+  check('racer casual keyboard player wins Easy', easyCasual >= 5, `${easyCasual}/6 wins`);
+  const normalBot = [1, 2, 3, 4, 5, 6].filter((seed) => run(seed, 'normal').r.player.rank === 1).length;
+  check('racer skilled bot wins Normal', normalBot >= 5, `${normalBot}/6 wins`);
+  const normalCasual = wins('normal', (seed) => casual(seed, 0.2, 0.5));
+  check('racer Normal is harder than Easy for the casual player', normalCasual < easyCasual, `${normalCasual}/6 wins`);
   const fresh = new Race({ seed: 2, track });
   check('racer ranks valid during countdown', fresh.phase === 'countdown' && fresh.racers.every((x) => x.rank >= 1 && x.rank <= 6), fresh.racers.map((x) => x.rank).join(','));
   const idle = run(12, 'normal', () => EMPTY).r;

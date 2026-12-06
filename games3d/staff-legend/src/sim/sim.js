@@ -424,7 +424,9 @@ export class Sim {
     if (p.hp <= 0) {
       p.hp = 0; p.state = 'dead'; p.t = 0; this.deadT = 0; this.save.deaths++;
       p.vx = p.vz = 0;
+      // Lost spirit stays at the death site until reclaimed; dying again before that forfeits the older drop.
       const lost = Math.floor(this.save.spirit / 2); this.save.spirit -= lost;
+      this.save.drop = lost > 0 ? { x: p.x, z: p.z, spirit: lost } : null;
       this.emit('death', { lost });
       return true;
     }
@@ -630,9 +632,20 @@ export class Sim {
       }
     }
     this.pickups = this.pickups.filter((k) => !k.taken);
+    const dr = this.save.drop;
+    if (dr && p.state !== 'dead' && Math.hypot(dr.x - p.x, dr.z - p.z) < 1.8) {
+      this.save.spirit += dr.spirit; this.save.drop = null;
+      this.emit('reclaim', { spirit: dr.spirit, x: dr.x, y: groundY(dr.x, dr.z), z: dr.z });
+    }
     const boss = this.boss;
     if (!this.gate && boss && boss.state !== 'dead' && p.state !== 'dead' && Math.hypot(p.x - ARENA.x, p.z - ARENA.z) < ARENA.r - 4) {
       this.gate = true; this.phase = 'boss'; this.emit('gate');
+    }
+    // A sealed arena keeps every other enemy outside its wall.
+    if (this.gate && this.phase === 'boss') for (const e of this.enemies) {
+      if (e.kind === 'tiger' || e.state === 'dead') continue;
+      const dx = e.x - ARENA.x, dz = e.z - ARENA.z, d = Math.hypot(dx, dz) || 1, R = ARENA.r + 1.5;
+      if (d < R) { e.x = ARENA.x + (dx / d) * R; e.z = ARENA.z + (dz / d) * R; }
     }
     if (this.phase === 'victory') this.victoryT += dt;
     const chief = this.enemies.find((e) => e.kind === 'chief');
